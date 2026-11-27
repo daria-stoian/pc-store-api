@@ -3,9 +3,12 @@ info:
   title: PC Store API
   version: 1.0.0
   description: |
-    API REST pentru un magazin de componente PC (Raportarea I).
+    API REST pentru un magazin de componente PC (Raportarea I și II).
     - **Autentificare:** `POST /auth/login` returnează un token JWT. Apasă **Authorize** și lipește tokenul (doar tokenul, fără `Bearer`).
-    - **Roluri:** `USER` (citire) și `ADMIN` (scriere pe produse, categorii, furnizori, metode de livrare).
+    - **Roluri:** `USER` (citire, favorite, coș, comenzi proprii) și `ADMIN` (scriere pe produse, categorii, furnizori, metode de livrare, coduri bonus, vede toate comenzile).
+    - **Filtrare (Raportarea II):** `GET /products` primește criterii (preț, stoc, model, furnizor, livrare) combinate cu `operator=and` (implicit: toate) sau `operator=or` (cel puțin unul).
+    - **Cumpărare:** adaugi produse în coș (`/cart`), vezi sumarul cu livrarea, apoi `POST /orders` cu adresa, datele cardului și opțional un cod bonus. Plata este simulată: se păstrează doar ultimele 4 cifre ale cardului.
+    - **Date de test:** admin `admin@pcstore.ro` / `Admin123!`, utilizator `user@pcstore.ro` / `User1234!`. Coduri bonus: `WELCOME10` (10%, o dată per cont), `PC20` (20%, comandă minimă 3000 lei, primele 100 de utilizări), `EXPIRED5` (expirat). Card de test: `4242 4242 4242 4242`, expirare viitoare (ex. `12/30`), CVV `123`.
     - **Paginare:** `page` începe de la 0, `size` implicit 20 (max 100).
     - **Erori:** format uniform `{ "error": { "status", "message", "details?" } }`.
 servers:
@@ -16,6 +19,10 @@ tags:
   - name: Categories
   - name: Suppliers
   - name: Delivery methods
+  - name: Wishlist
+  - name: Cart
+  - name: Orders
+  - name: Promo codes
 
 paths:
   /auth/register:
@@ -69,12 +76,30 @@ paths:
   /products:
     get:
       tags: [Products]
-      summary: Listă paginată de produse (public)
+      summary: Listă paginată de produse, cu filtrare (public)
+      description: |
+        Criteriile completate se combină cu `operator`:
+        - `and` (implicit): produsul trebuie să respecte **toate** criteriile;
+        - `or`: este de ajuns să respecte **cel puțin unul**.
+
+        Criteriile sunt: **preț** (`minPrice`/`maxPrice`), **stoc** (`inStock`/`minStock`/`maxStock`), **model** (cuvinte din nume), **furnizor** și **metoda de livrare**.
+        La furnizor și livrare poți trimite mai multe id-uri (`supplierId=1,3`), iar acolo ajunge să se potrivească oricare. `categoryId` și `q` restrâng mereu rezultatele (cu ȘI).
+        Exemplu: `/products?minPrice=500&maxPrice=1500&supplierId=2&operator=or`.
       parameters:
         - { $ref: '#/components/parameters/Page' }
         - { $ref: '#/components/parameters/Size' }
         - { $ref: '#/components/parameters/Sort' }
         - { $ref: '#/components/parameters/Order' }
+        - { $ref: '#/components/parameters/CategoryId' }
+        - { $ref: '#/components/parameters/MinPrice' }
+        - { $ref: '#/components/parameters/MaxPrice' }
+        - { $ref: '#/components/parameters/InStock' }
+        - { $ref: '#/components/parameters/MinStock' }
+        - { $ref: '#/components/parameters/MaxStock' }
+        - { $ref: '#/components/parameters/Model' }
+        - { $ref: '#/components/parameters/SupplierId' }
+        - { $ref: '#/components/parameters/DeliveryMethodId' }
+        - { $ref: '#/components/parameters/Operator' }
       responses:
         '200':
           description: Pagina de produse
@@ -103,7 +128,7 @@ paths:
   /products/search:
     get:
       tags: [Products]
-      summary: Căutare produse după nume și descriere (public)
+      summary: Căutare produse după nume și descriere, cu aceleași filtre (public)
       description: Cuvintele din `q` (max 5) trebuie să apară fiecare în nume sau în descriere. Nu ține cont de majuscule.
       parameters:
         - { name: q, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 100 }, example: ryzen }
@@ -111,6 +136,16 @@ paths:
         - { $ref: '#/components/parameters/Size' }
         - { $ref: '#/components/parameters/Sort' }
         - { $ref: '#/components/parameters/Order' }
+        - { $ref: '#/components/parameters/CategoryId' }
+        - { $ref: '#/components/parameters/MinPrice' }
+        - { $ref: '#/components/parameters/MaxPrice' }
+        - { $ref: '#/components/parameters/InStock' }
+        - { $ref: '#/components/parameters/MinStock' }
+        - { $ref: '#/components/parameters/MaxStock' }
+        - { $ref: '#/components/parameters/Model' }
+        - { $ref: '#/components/parameters/SupplierId' }
+        - { $ref: '#/components/parameters/DeliveryMethodId' }
+        - { $ref: '#/components/parameters/Operator' }
       responses:
         '200':
           description: Rezultate
@@ -237,12 +272,21 @@ paths:
       - { $ref: '#/components/parameters/Id' }
     get:
       tags: [Categories]
-      summary: Produsele unei categorii (public, paginat)
+      summary: Produsele unei categorii (public, paginat, cu aceleași filtre)
       parameters:
         - { $ref: '#/components/parameters/Page' }
         - { $ref: '#/components/parameters/Size' }
         - { $ref: '#/components/parameters/Sort' }
         - { $ref: '#/components/parameters/Order' }
+        - { $ref: '#/components/parameters/MinPrice' }
+        - { $ref: '#/components/parameters/MaxPrice' }
+        - { $ref: '#/components/parameters/InStock' }
+        - { $ref: '#/components/parameters/MinStock' }
+        - { $ref: '#/components/parameters/MaxStock' }
+        - { $ref: '#/components/parameters/Model' }
+        - { $ref: '#/components/parameters/SupplierId' }
+        - { $ref: '#/components/parameters/DeliveryMethodId' }
+        - { $ref: '#/components/parameters/Operator' }
       responses:
         '200':
           description: OK
@@ -397,6 +441,292 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
 
+  /wishlist:
+    get:
+      tags: [Wishlist]
+      summary: Produsele mele favorite (cele mai recent adăugate primele)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Lista de favorite
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Product' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Wishlist]
+      summary: Adaugă un produs la favorite
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductRef' }
+            example: { productId: 1 }
+      responses:
+        '201':
+          description: Produs adăugat la favorite
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Product' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /wishlist/{productId}:
+    parameters:
+      - { $ref: '#/components/parameters/ProductId' }
+    delete:
+      tags: [Wishlist]
+      summary: Scoate un produs din favorite
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Scos din favorite }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /cart:
+    get:
+      tags: [Cart]
+      summary: Coșul meu, cu sumarul comenzii (produse, reducere, livrare, total)
+      description: |
+        Sumarul include costul livrării. Fără `deliveryMethodId` se folosește metoda implicită (prima). Poți vedea cum ar arăta totalul cu o altă livrare sau cu un cod bonus, fără să plasezi comanda.
+        Un cod bonus care nu poate fi folosit răspunde 400, cu motivul în `details`.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: deliveryMethodId, in: query, schema: { type: integer, minimum: 1 }, description: Metoda de livrare pentru calculul costului }
+        - { name: promoCode, in: query, schema: { type: string, maxLength: 40 }, example: WELCOME10 }
+      responses:
+        '200':
+          description: Coșul și sumarul
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cart' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      tags: [Cart]
+      summary: Golește coșul
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Coș golit }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /cart/items:
+    post:
+      tags: [Cart]
+      summary: Adaugă un produs în coș
+      description: Dacă produsul este deja în coș, cantitatea crește. Cantitatea totală nu poate depăși stocul (altfel 409).
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CartItemInput' }
+            example: { productId: 1, quantity: 2 }
+      responses:
+        '201':
+          description: Coșul actualizat
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cart' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /cart/items/{productId}:
+    parameters:
+      - { $ref: '#/components/parameters/ProductId' }
+    put:
+      tags: [Cart]
+      summary: Setează cantitatea unui produs din coș
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quantity]
+              properties:
+                quantity: { type: integer, minimum: 1, maximum: 100, example: 3 }
+      responses:
+        '200':
+          description: Coșul actualizat
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cart' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Cart]
+      summary: Scoate un produs din coș
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Scos din coș }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /orders:
+    post:
+      tags: [Orders]
+      summary: Cumpără produsele din coș
+      description: |
+        Se specifică adresa de livrare, datele cardului, metoda de livrare și, opțional, un cod bonus.
+        Totul se face într-o **tranzacție**: se verifică stocul, se calculează reducerea, se creează comanda, se scade stocul, se consumă codul bonus și se golește coșul. Dacă ceva eșuează, nu se schimbă nimic.
+        Plata este **simulată**: cardul este validat (Luhn, expirare, CVV), dar se salvează doar ultimele 4 cifre; numărul complet și CVV nu se păstrează.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CheckoutRequest' }
+            example:
+              shippingAddress: { fullName: Ana Popescu, phone: '0712 345 678', street: Str. Florilor 12, city: Cluj-Napoca, county: Cluj, postalCode: '400001' }
+              card: { holderName: ANA POPESCU, number: '4242 4242 4242 4242', expiry: 12/30, cvv: '123' }
+              deliveryMethodId: 2
+              promoCode: WELCOME10
+      responses:
+        '201':
+          description: Comanda a fost plasată
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    get:
+      tags: [Orders]
+      summary: Istoricul comenzilor mele (cele mai noi primele)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Page' }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 10 } }
+      responses:
+        '200':
+          description: Pagina de comenzi
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderPage' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /orders/all:
+    get:
+      tags: [Orders]
+      summary: Toate comenzile, cu utilizatorul (ADMIN)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Page' }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 10 } }
+      responses:
+        '200':
+          description: Pagina de comenzi
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /orders/{id}:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    get:
+      tags: [Orders]
+      summary: O comandă (a mea; adminul le vede pe toate)
+      description: Comanda altui utilizator răspunde 404, ca să nu se afle că există.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Comanda
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /promo-codes:
+    get:
+      tags: [Promo codes]
+      summary: Lista codurilor bonus (ADMIN)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Codurile bonus
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/PromoCode' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Promo codes]
+      summary: Creează un cod bonus (ADMIN)
+      description: |
+        Condițiile de folosire: activ, perioadă de valabilitate (`validFrom`/`validUntil`), număr maxim de utilizări (`maxUses`), valoare minimă a comenzii (`minOrderAmount`) și o singură folosire per cont (`onePerUser`).
+        Reducerea este un procent din valoarea produselor (fără livrare).
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PromoCodeInput' }
+            example: { code: IARNA15, description: 15% reducere de iarnă, discountPercent: 15, minOrderAmount: 500, maxUses: 100, validUntil: '2027-02-28T23:59:59Z', onePerUser: true }
+      responses:
+        '201':
+          description: Cod creat
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PromoCode' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /promo-codes/{id}:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    get:
+      tags: [Promo codes]
+      summary: Un cod bonus (ADMIN)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Codul bonus
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PromoCode' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Promo codes]
+      summary: Modifică un cod bonus (ADMIN)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PromoCodeInput' }
+      responses:
+        '200':
+          description: Cod modificat
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PromoCode' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Promo codes]
+      summary: Șterge un cod bonus (ADMIN)
+      description: Comenzile deja făcute păstrează textul codului.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Cod șters }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -419,6 +749,67 @@ components:
       in: query
       description: Elemente pe pagină
       schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    ProductId:
+      name: productId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+    CategoryId:
+      name: categoryId
+      in: query
+      description: Doar produsele din aceste categorii (ex. `1` sau `1,2`). Se aplică mereu cu ȘI.
+      schema: { type: string }
+      example: '1,2'
+    MinPrice:
+      name: minPrice
+      in: query
+      description: Criteriu de preț, limita de jos (lei)
+      schema: { type: number, minimum: 0 }
+    MaxPrice:
+      name: maxPrice
+      in: query
+      description: Criteriu de preț, limita de sus (lei). Nu poate fi mai mică decât `minPrice`.
+      schema: { type: number, minimum: 0 }
+    InStock:
+      name: inStock
+      in: query
+      description: "`true` = doar produsele care au stoc (cel puțin 1)"
+      schema: { type: boolean }
+    MinStock:
+      name: minStock
+      in: query
+      description: Criteriu de stoc, minim de bucăți
+      schema: { type: integer, minimum: 0 }
+    MaxStock:
+      name: maxStock
+      in: query
+      description: Criteriu de stoc, maxim de bucăți
+      schema: { type: integer, minimum: 0 }
+    Model:
+      name: model
+      in: query
+      description: Criteriu de model, cuvinte din numele produsului (fără diferență între majuscule și minuscule, nici diacritice)
+      schema: { type: string, minLength: 1, maxLength: 100 }
+      example: ryzen 7600
+    SupplierId:
+      name: supplierId
+      in: query
+      description: Criteriu de furnizor, unul sau mai multe id-uri (`1,3`). Se potrivește oricare.
+      schema: { type: string }
+      example: '1,3'
+    DeliveryMethodId:
+      name: deliveryMethodId
+      in: query
+      description: Criteriu de livrare, una sau mai multe metode (`1,2`). Se potrivește oricare.
+      schema: { type: string }
+      example: '1,2'
+    Operator:
+      name: operator
+      in: query
+      description: |
+        Cum se combină criteriile completate (preț, stoc, model, furnizor, livrare):
+        `and` = toate trebuie respectate, `or` = cel puțin unul.
+      schema: { type: string, enum: [and, or], default: and }
     Sort:
       name: sort
       in: query
@@ -577,3 +968,125 @@ components:
         size: { type: integer }
         totalElements: { type: integer }
         totalPages: { type: integer }
+    ProductRef:
+      type: object
+      required: [productId]
+      properties:
+        productId: { type: integer, minimum: 1, example: 1 }
+    CartItemInput:
+      type: object
+      required: [productId]
+      properties:
+        productId: { type: integer, minimum: 1, example: 1 }
+        quantity: { type: integer, minimum: 1, maximum: 100, default: 1, example: 2 }
+    Cart:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              product: { $ref: '#/components/schemas/Product' }
+              quantity: { type: integer }
+              lineTotal: { type: number, description: Preț × cantitate }
+        summary: { $ref: '#/components/schemas/CartSummary' }
+    CartSummary:
+      type: object
+      properties:
+        itemsCount: { type: integer, description: Câte produse diferite sunt în coș }
+        subtotal: { type: number, description: Valoarea produselor }
+        promo:
+          type: object
+          nullable: true
+          properties: { code: { type: string }, discountPercent: { type: integer } }
+        discount: { type: number, description: Reducerea din codul bonus }
+        deliveryMethod:
+          type: object
+          nullable: true
+          properties: { id: { type: integer }, name: { type: string }, cost: { type: number } }
+        deliveryCost: { type: number }
+        total: { type: number, description: "Produse − reducere + livrare" }
+    CheckoutRequest:
+      type: object
+      required: [shippingAddress, card, deliveryMethodId]
+      properties:
+        shippingAddress:
+          type: object
+          required: [fullName, phone, street, city, county, postalCode]
+          properties:
+            fullName: { type: string, minLength: 2, maxLength: 100 }
+            phone: { type: string, example: '0712 345 678' }
+            street: { type: string, minLength: 3, maxLength: 200 }
+            city: { type: string }
+            county: { type: string }
+            postalCode: { type: string, pattern: '^\d{6}$', example: '400001' }
+        card:
+          type: object
+          required: [holderName, number, expiry, cvv]
+          properties:
+            holderName: { type: string }
+            number: { type: string, description: 13–19 cifre, validat cu algoritmul Luhn, example: '4242 4242 4242 4242' }
+            expiry: { type: string, description: LL/AA, nu poate fi în trecut, example: 12/30 }
+            cvv: { type: string, description: 3 sau 4 cifre, example: '123' }
+        deliveryMethodId: { type: integer, minimum: 1 }
+        promoCode: { type: string, maxLength: 40, nullable: true, example: WELCOME10 }
+    Order:
+      type: object
+      properties:
+        id: { type: integer }
+        status: { type: string, example: PLACED }
+        createdAt: { type: string, format: date-time }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              productId: { type: integer, nullable: true, description: Null dacă produsul a fost șters ulterior }
+              name: { type: string, description: Numele din momentul cumpărării }
+              unitPrice: { type: number, description: Prețul din momentul cumpărării }
+              quantity: { type: integer }
+              lineTotal: { type: number }
+        subtotal: { type: number }
+        discount: { type: number }
+        promoCode: { type: string, nullable: true }
+        deliveryMethod: { type: object, properties: { id: { type: integer }, name: { type: string } } }
+        deliveryCost: { type: number }
+        total: { type: number }
+        shippingAddress: { type: object, additionalProperties: { type: string } }
+        payment:
+          type: object
+          description: Se păstrează doar ultimele 4 cifre ale cardului
+          properties: { cardHolder: { type: string }, cardLast4: { type: string, example: '4242' } }
+        user:
+          type: object
+          description: Doar la `GET /orders/all` și la comenzile văzute de admin
+          properties: { id: { type: integer }, email: { type: string }, name: { type: string } }
+    OrderPage:
+      type: object
+      properties:
+        content: { type: array, items: { $ref: '#/components/schemas/Order' } }
+        page: { type: integer }
+        size: { type: integer }
+        totalElements: { type: integer }
+        totalPages: { type: integer }
+    PromoCodeInput:
+      type: object
+      required: [code, discountPercent]
+      properties:
+        code: { type: string, pattern: '^[A-Za-z0-9_-]{3,40}$', description: Se salvează cu majuscule, example: IARNA15 }
+        description: { type: string, maxLength: 255, nullable: true }
+        discountPercent: { type: integer, minimum: 1, maximum: 100, example: 15 }
+        minOrderAmount: { type: number, minimum: 0, default: 0, description: Valoarea minimă a produselor din comandă }
+        maxUses: { type: integer, minimum: 1, nullable: true, description: Număr maxim de utilizări (gol = nelimitat) }
+        validFrom: { type: string, format: date-time, nullable: true }
+        validUntil: { type: string, format: date-time, nullable: true }
+        onePerUser: { type: boolean, default: true, description: O singură folosire per cont }
+        active: { type: boolean, default: true }
+    PromoCode:
+      allOf:
+        - { $ref: '#/components/schemas/PromoCodeInput' }
+        - type: object
+          properties:
+            id: { type: integer }
+            usedCount: { type: integer, description: De câte ori a fost folosit }

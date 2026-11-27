@@ -1,5 +1,6 @@
-// Populează baza de date: admin + utilizator demo, categorii, furnizori, metode de livrare, produse.
-// Sigur de rulat de mai multe ori (nu dublează date; produsele se inserează doar dacă tabela e goală).
+// Populează baza de date: admin + utilizator demo, categorii, furnizori, metode de livrare, produse, coduri bonus.
+// Sigur de rulat de mai multe ori (nu dublează date; produsele se inserează doar dacă tabela e goală;
+// codurile bonus se adaugă doar dacă lipsesc, după cod).
 // Rulare: npm run db:seed
 const bcrypt = require('bcryptjs');
 const config = require('../src/config/env');
@@ -28,6 +29,27 @@ async function ensureByName(table, row) {
   return res[0].id;
 }
 
+// Coduri bonus demo. EXPIRED5 e deja expirat, ca să poți arăta mesajul de eroare.
+async function ensurePromoCodes() {
+  const promos = [
+    ['WELCOME10', '10% reducere la prima comandă (o singură dată per cont)', 10, 0, null, null, true],
+    ['PC20', '20% reducere la comenzi de minimum 3000 lei (primele 100 de utilizări)', 20, 3000, 100, null, false],
+    ['EXPIRED5', 'Cod expirat, pentru demonstrarea erorii', 5, 0, null, "NOW() - INTERVAL '1 day'", false],
+  ];
+  let added = 0;
+  for (const [code, description, percent, minAmount, maxUses, validUntil, onePerUser] of promos) {
+    const found = await db.query('SELECT 1 FROM promo_codes WHERE code = $1', [code]);
+    if (found.length) continue;
+    await db.query(
+      `INSERT INTO promo_codes (code, description, discount_percent, min_order_amount, max_uses, valid_until, one_per_user)
+       VALUES ($1, $2, $3, $4, $5, ${validUntil || 'NULL'}, $6)`,
+      [code, description, percent, minAmount, maxUses, onePerUser]
+    );
+    added++;
+  }
+  console.log(added ? `  ${added} coduri bonus adăugate (WELCOME10, PC20, EXPIRED5)` : '  codurile bonus există deja');
+}
+
 (async () => {
   await ensureUser({ email: config.admin.email, password: config.admin.password, name: 'Administrator' }, 'ADMIN');
   await ensureUser(DEMO_USER, 'USER');
@@ -53,6 +75,7 @@ async function ensureByName(table, row) {
       i++; created++;
     }
   }
+  await ensurePromoCodes();
   console.log(n > 0 ? 'Produsele există deja, nu s-au adăugat altele.' : `Seed terminat: ${created} produse adăugate.`);
   console.log(`Admin: ${config.admin.email} / ${config.admin.password}   |   Utilizator: ${DEMO_USER.email} / ${DEMO_USER.password}`);
   await db.pool.end();

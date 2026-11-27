@@ -25,7 +25,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 [hidden]{display:none!important}
 
 /* ---------- antet ---------- */
-.top{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center;
+.top{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:auto 1fr auto auto;gap:20px;align-items:center;
   padding:12px 28px;background:var(--board-deep);border-bottom:2px solid var(--gold)}
 .brand{display:flex;align-items:center;gap:10px;color:var(--silk);text-decoration:none;font:700 24px/1 var(--display);letter-spacing:.01em}
 .brand i{display:grid;place-items:center;width:34px;height:34px;border:2px solid var(--gold);border-radius:4px;color:var(--gold);font:700 15px/1 var(--mono);font-style:normal;position:relative}
@@ -142,8 +142,95 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
 .plink:hover{color:var(--gold)}
 @media (max-width:820px){.pp{padding:16px}.pp-grid{grid-template-columns:minmax(0,1fr)}.buy{position:static}.pp h1{font-size:27px}}
 
+/* ---------- navigare (favorite, coș, comenzi) ---------- */
+.nav{display:flex;gap:4px;align-items:center}
+.nav a{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:4px;color:var(--silk);text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+.nav a:hover{background:var(--board-lift)}
+.nav a[aria-current="page"]{background:var(--board-lift);box-shadow:inset 0 -2px 0 var(--gold)}
+.count{min-width:20px;padding:0 6px;border-radius:999px;background:var(--gold);color:var(--gold-ink);font:700 12px/20px var(--mono);text-align:center}
+
+/* ---------- favorite + coș pe carduri ---------- */
+.fav{border:1px solid var(--line);background:transparent;border-radius:4px;padding:5px 11px;cursor:pointer;font-size:17px;line-height:1.3;color:var(--silk-dim)}
+.fav:hover{border-color:var(--silk-dim)}
+.fav[aria-pressed="true"]{color:var(--red);border-color:#7a3a30;background:#2a1a17}
+.card-actions{display:flex;gap:8px;align-items:center}
+.card-actions .btn{flex:1;justify-content:center}
+
+/* ---------- filtre ---------- */
+.filters{margin-bottom:18px;border:1px solid var(--line);border-radius:6px;background:var(--board-deep)}
+.filters summary{cursor:pointer;padding:10px 14px;font-weight:600;display:flex;align-items:center;gap:8px;list-style:none}
+.filters summary::-webkit-details-marker{display:none}
+.filters summary::before{content:"▸";color:var(--gold)}
+.filters[open] summary::before{content:"▾"}
+.filters form{padding:4px 14px 14px;display:grid;gap:16px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.filters fieldset{border:0;padding:0;margin:0;min-width:0}
+.filters legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--silk-dim)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.in{padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--board);color:var(--silk);width:100%}
+.checks{display:grid;gap:5px}
+.checks label,.op label{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.op{display:flex;gap:18px;flex-wrap:wrap}
+.opbox{padding:10px 12px;border:1px dashed var(--line);border-radius:6px}
+.opbox .hint{margin:6px 0 0}
+.factions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ---------- pagini: favorite, coș, comenzi ---------- */
+.page{max-width:1100px;margin:0 auto;padding:26px 28px 70px}
+.page h1{margin:0 0 4px;font:700 30px/1.1 var(--display)}
+.page .sub{margin:0 0 22px;color:var(--silk-dim);font-size:14px}
+.cart-grid{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:28px;align-items:start}
+.lines{display:grid;gap:10px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:16px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:var(--board-deep)}
+.line .name{font:600 17px/1.25 var(--display)}
+.line .unit{font-size:13px;color:var(--silk-dim);font-family:var(--mono)}
+.line .total{font:700 17px var(--mono);color:var(--gold);min-width:110px;text-align:right}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:4px}
+.qty button{width:32px;height:32px;border:0;background:transparent;cursor:pointer;color:var(--silk);font-size:18px;line-height:1}
+.qty button:hover:not([disabled]){background:var(--board-lift)}
+.qty button[disabled]{opacity:.35;cursor:not-allowed}
+.qty span{min-width:36px;text-align:center;font-family:var(--mono)}
+.summary{position:sticky;top:84px;padding:18px;border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:6px;background:var(--board-deep)}
+.summary h2{margin:0 0 12px;font:700 20px/1.2 var(--display)}
+.sum-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:5px 0;font-size:15px}
+.sum-row span:last-child{font-family:var(--mono);white-space:nowrap}
+.sum-row.disc{color:var(--led)}
+.sum-row.total{border-top:1px solid var(--line);margin-top:8px;padding-top:12px;font:700 19px var(--mono);color:var(--gold)}
+.summary .field{margin:12px 0 0}
+.promo{display:flex;gap:8px}
+.promo .in{flex:1;min-width:0;text-transform:uppercase}
+.promo-ok{margin:6px 0 0;font-size:13px;color:var(--led)}
+.promo-bad{margin:6px 0 0;font-size:13px;color:#ffb3a6}
+.summary .btn.primary{width:100%;justify-content:center;margin-top:16px;padding:11px 16px}
+.order{border:1px solid var(--line);border-radius:6px;background:var(--board-deep);margin-bottom:12px}
+.order>summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:12px 16px;list-style:none}
+.order>summary::-webkit-details-marker{display:none}
+.order>summary::before{content:"▸";color:var(--gold)}
+.order[open]>summary::before{content:"▾"}
+.order .oid{font:700 18px var(--display)}
+.order .odate{color:var(--silk-dim);font-size:14px}
+.order .ototal{margin-left:auto;font:700 18px var(--mono);color:var(--gold)}
+.order .obody{padding:4px 16px 16px;display:grid;gap:14px;border-top:1px solid var(--line)}
+.order table{width:100%;border-collapse:collapse;font-size:14px}
+.order th,.order td{padding:6px 8px;border-bottom:1px dotted var(--line);text-align:left}
+.order th{color:var(--silk-dim);font-weight:400}
+.order td.n,.order th.n{text-align:right;font-family:var(--mono)}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;font-size:14px}
+.ogrid h3{margin:0 0 4px;font:600 14px var(--display);color:var(--silk-dim);letter-spacing:.02em}
+.ogrid p{margin:0}
+.tag{display:inline-block;padding:1px 9px;border:1px solid var(--line);border-radius:999px;font:600 12px/1.6 var(--mono);color:var(--silk-dim)}
+.tag.new{border-color:var(--led);color:var(--led)}
+.note{padding:10px 12px;border:1px dashed var(--line);border-radius:6px;font-size:13px;color:var(--silk-dim)}
+.sect{margin:6px 0 10px;font:600 15px var(--display);color:var(--silk-dim);letter-spacing:.02em}
+
 @media (max-width:820px){
   .top{grid-template-columns:1fr auto;padding:10px 16px}
+  .nav{grid-column:1/-1;grid-row:3;overflow-x:auto}
+  .page{padding:16px}
+  .cart-grid{grid-template-columns:minmax(0,1fr)}
+  .summary{position:static}
+  .line{grid-template-columns:minmax(0,1fr) auto}
+  .line .total{text-align:left}
   .search{grid-column:1/-1;grid-row:2;max-width:none}
   .layout{grid-template-columns:minmax(0,1fr);padding:16px}
   .rail{position:static}
@@ -161,6 +248,7 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
   <form class="search" id="searchForm" role="search">
     <input id="q" type="search" placeholder="Caută o componentă: ryzen, ssd, 850W" aria-label="Caută produse" autocomplete="off">
   </form>
+  <nav class="nav" id="nav" aria-label="Secțiuni"></nav>
   <div class="account" id="account"></div>
 </header>
 
@@ -189,6 +277,45 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
         <button class="btn primary" id="addBtn" hidden>Adaugă produs</button>
       </div>
     </div>
+    <details class="filters" id="filters">
+      <summary>Filtre <span class="count" id="fCount" hidden></span></summary>
+      <form id="filterForm" novalidate>
+        <div class="fgrid">
+          <fieldset>
+            <legend>Preț (lei)</legend>
+            <div class="pair">
+              <input class="in" id="fMinPrice" type="number" min="0" step="1" placeholder="de la" aria-label="Preț minim">
+              <input class="in" id="fMaxPrice" type="number" min="0" step="1" placeholder="până la" aria-label="Preț maxim">
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Stoc</legend>
+            <div class="pair">
+              <input class="in" id="fMinStock" type="number" min="0" step="1" placeholder="minim" aria-label="Stoc minim">
+              <div class="checks"><label><input type="checkbox" id="fInStock"> doar în stoc</label></div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Model (cuvânt din nume)</legend>
+            <input class="in" id="fModel" type="search" maxlength="100" placeholder="ex. 7600, RTX, 850W" aria-label="Model">
+          </fieldset>
+          <fieldset><legend>Furnizor</legend><div class="checks" id="fSups"></div></fieldset>
+          <fieldset><legend>Modalitate de livrare</legend><div class="checks" id="fDels"></div></fieldset>
+        </div>
+        <fieldset class="opbox">
+          <legend>Cum se combină criteriile completate</legend>
+          <div class="op">
+            <label><input type="radio" name="fOp" value="and" checked> ȘI: produsul trebuie să le respecte pe toate</label>
+            <label><input type="radio" name="fOp" value="or"> SAU: este de ajuns să respecte unul</label>
+          </div>
+          <p class="hint">La furnizor și livrare, dacă bifezi mai multe, se acceptă oricare dintre ele. Categoria aleasă și căutarea din antet se aplică întotdeauna.</p>
+        </fieldset>
+        <div class="factions">
+          <button class="btn primary" type="submit">Aplică filtrele</button>
+          <button class="btn" type="button" id="fReset">Resetează</button>
+        </div>
+      </form>
+    </details>
     <section class="grid" id="grid" aria-busy="true"></section>
     <div class="pager" id="pager"></div>
   </main>
@@ -196,6 +323,11 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
 
 <!-- pagina produsului (#/produs/ID) -->
 <section class="pp" id="productView" hidden></section>
+
+<!-- favorite, coș, comenzi (necesită cont) -->
+<section class="page" id="wishView" hidden></section>
+<section class="page" id="cartView" hidden></section>
+<section class="page" id="ordersView" hidden></section>
 
 <!-- autentificare -->
 <dialog id="authDlg" aria-labelledby="authTitle">
@@ -240,6 +372,42 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
   </div>
 </dialog>
 
+<!-- finalizare comandă -->
+<dialog id="checkoutDlg" aria-labelledby="checkoutTitle" style="max-width:min(720px,96vw)">
+  <div class="head"><h2 id="checkoutTitle">Finalizează comanda</h2><button class="x" data-close aria-label="Închide">×</button></div>
+  <div class="body">
+    <form id="checkoutForm" novalidate autocomplete="on">
+      <div id="checkoutErr"></div>
+      <p class="sect">Adresa de livrare</p>
+      <div class="row2">
+        <div class="field"><label for="cName">Nume complet</label><input id="cName" autocomplete="name" maxlength="100"></div>
+        <div class="field"><label for="cPhone">Telefon</label><input id="cPhone" type="tel" autocomplete="tel" maxlength="20"></div>
+      </div>
+      <div class="field"><label for="cStreet">Strada și numărul</label><input id="cStreet" autocomplete="street-address" maxlength="200"></div>
+      <div class="row3">
+        <div class="field"><label for="cCity">Localitate</label><input id="cCity" autocomplete="address-level2" maxlength="100"></div>
+        <div class="field"><label for="cCounty">Județ</label><input id="cCounty" autocomplete="address-level1" maxlength="100"></div>
+        <div class="field"><label for="cZip">Cod poștal</label><input id="cZip" inputmode="numeric" autocomplete="postal-code" maxlength="6"></div>
+      </div>
+      <p class="sect">Livrare și reducere</p>
+      <div class="row2">
+        <div class="field"><label for="cDel">Modalitate de livrare</label><select id="cDel"></select></div>
+        <div class="field"><label for="cPromo">Cod bonus (opțional)</label><input id="cPromo" maxlength="40" autocomplete="off" style="text-transform:uppercase"></div>
+      </div>
+      <p class="sect">Plata cu cardul</p>
+      <div class="field"><label for="kName">Nume pe card</label><input id="kName" autocomplete="cc-name" maxlength="100"></div>
+      <div class="row3">
+        <div class="field"><label for="kNumber">Număr card</label><input id="kNumber" inputmode="numeric" autocomplete="cc-number" maxlength="23" placeholder="1234 5678 9012 3456"></div>
+        <div class="field"><label for="kExp">Expiră (LL/AA)</label><input id="kExp" autocomplete="cc-exp" maxlength="5" placeholder="12/30"></div>
+        <div class="field"><label for="kCvv">CVV</label><input id="kCvv" type="password" inputmode="numeric" autocomplete="cc-csc" maxlength="4"></div>
+      </div>
+      <p class="note">Plată simulată: nu se face nicio tranzacție reală. Din card se păstrează doar ultimele 4 cifre; numărul complet și CVV nu se salvează. Pentru test folosește 4242 4242 4242 4242, o dată viitoare și CVV 123.</p>
+      <div class="summary" id="checkoutSummary" style="position:static;margin-top:16px"></div>
+      <div class="actions"><button type="button" class="btn" data-close>Renunță</button><button class="btn primary" id="checkoutSubmit">Plasează comanda</button></div>
+    </form>
+  </div>
+</dialog>
+
 <!-- confirmare ștergere -->
 <dialog id="confirmDlg" aria-labelledby="confirmTitle" style="max-width:min(440px,94vw)">
   <div class="head"><h2 id="confirmTitle">Ștergi produsul?</h2></div>
@@ -255,7 +423,15 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
 (() => {
   'use strict';
   const $ = (s) => document.querySelector(s);
-  const state = { user: null, token: null, cats: [], sups: [], dels: [], cat: null, q: '', sort: 'id:asc', page: 0, size: 12, list: null };
+  const defaultFilters = () => ({ minPrice: '', maxPrice: '', minStock: '', inStock: false, model: '', sup: [], del: [], op: 'and' });
+  const state = {
+    user: null, token: null, cats: [], sups: [], dels: [], cat: null, q: '', sort: 'id:asc', page: 0, size: 12, list: null,
+    f: defaultFilters(),                              // filtrele alese
+    wish: new Set(),                                  // id-urile produselor favorite
+    cart: null,                                       // ultimul răspuns de la GET /cart
+    cartOpts: { deliveryMethodId: null, promoCode: '' }, // livrarea și codul bonus alese în coș
+    openOrder: null,                                  // comanda de deschis în istoric (după plasare)
+  };
 
   /* ---------- utilitare ---------- */
   // Creează elemente DOM fără innerHTML (textul din baza de date nu poate injecta HTML).
@@ -311,6 +487,7 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
     if (err.status === 403) return 'Nu ai drepturi de administrator pentru această acțiune.';
     if (err.status === 401) return 'Nu ești autentificat sau sesiunea a expirat. Intră din nou în cont.';
     if (err.status === 400) return 'Verifică datele introduse.';
+    if (err.status === 409 && /stock/i.test(err.message)) return 'Stoc insuficient pentru unele produse. Ajustează cantitățile din coș.';
     if (err.status === 409) return 'Există deja o înregistrare cu aceste date.';
     return err.message;
   }
@@ -328,10 +505,14 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
       box.append(h('button', { class: 'btn primary small', onclick: () => openAuth('login') }, 'Intră în cont'));
     }
     $('#addBtn').hidden = !isAdmin();
+    renderNav();
   }
   function logout(expired) {
     state.user = null; state.token = null; store.del('pcs_token');
+    state.wish = new Set(); state.cart = null; state.cartOpts = { deliveryMethodId: null, promoCode: '' };
     renderAccount(); renderGrid();
+    if (['wish', 'cart', 'orders'].includes(currentView)) route();
+    if (currentView === 'product') renderProduct();
     toast(expired ? 'Sesiunea a expirat. Intră din nou în cont.' : 'Ai ieșit din cont.', expired);
   }
   async function restoreSession() {
@@ -366,7 +547,10 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
       if (authMode === 'register') await api('/auth/register', { method: 'POST', auth: false, body: { email, password, name: $('#aName').value.trim() } });
       const res = await api('/auth/login', { method: 'POST', auth: false, body: { email, password } });
       state.token = res.token; state.user = res.user; store.set('pcs_token', res.token);
+      await refreshUserData();
       $('#authDlg').close(); renderAccount(); renderGrid();
+      if (['wish', 'cart', 'orders'].includes(currentView)) route();
+      if (currentView === 'product') renderProduct();
       toast(authMode === 'register' ? 'Cont creat. Bun venit, ' + res.user.name + '!' : 'Autentificat ca ' + res.user.name + '.');
     } catch (err) {
       $('#authErr').append(errBox(err.status === 401 ? { status: 0, message: 'Email sau parolă greșită.' } : err));
@@ -377,6 +561,15 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
   function listUrl() {
     const [sort, order] = state.sort.split(':');
     const p = new URLSearchParams({ page: state.page, size: state.size, sort, order });
+    const f = state.f;
+    if (f.minPrice !== '') p.set('minPrice', f.minPrice);
+    if (f.maxPrice !== '') p.set('maxPrice', f.maxPrice);
+    if (f.minStock !== '') p.set('minStock', f.minStock);
+    if (f.inStock) p.set('inStock', 'true');
+    if (f.model) p.set('model', f.model);
+    if (f.sup.length) p.set('supplierId', f.sup.join(','));
+    if (f.del.length) p.set('deliveryMethodId', f.del.join(','));
+    if (activeFilters()) p.set('operator', f.op);
     if (state.q) { p.set('q', state.q); return '/products/search?' + p; }
     if (state.cat) return `/categories/${state.cat.id}/products?` + p;
     return '/products?' + p;
@@ -389,7 +582,8 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
       state.list = await api(listUrl(), { auth: false });
       renderGrid();
     } catch (err) {
-      grid.replaceChildren(h('div', { class: 'empty' }, h('b', null, 'Nu am putut încărca produsele'), err.message));
+      const why = err.details && err.details.length ? err.details.map((d) => d.message).join(' ') : err.message;
+      grid.replaceChildren(h('div', { class: 'empty' }, h('b', null, 'Nu am putut încărca produsele'), why));
       $('#count').textContent = ''; $('#pager').replaceChildren();
     }
   }
@@ -405,11 +599,12 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
     const L = state.list; if (!L) return;
     renderTitle();
     const grid = $('#grid'); grid.setAttribute('aria-busy', 'false');
-    $('#count').textContent = L.totalElements === 1 ? '1 produs' : `${L.totalElements} produse`;
+    $('#count').textContent = (L.totalElements === 1 ? '1 produs' : `${L.totalElements} produse`) + (activeFilters() ? ' (filtrate)' : '');
     if (!L.content.length) {
+      const filtered = activeFilters() > 0;
       grid.replaceChildren(h('div', { class: 'empty' },
-        h('b', null, state.q ? `Niciun produs pentru „${state.q}"` : 'Nu există produse aici'),
-        state.q ? 'Încearcă alt cuvânt sau șterge căutarea.' : 'Categoria nu are încă produse.'));
+        h('b', null, filtered ? 'Niciun produs nu respectă filtrele' : state.q ? `Niciun produs pentru „${state.q}"` : 'Nu există produse aici'),
+        filtered ? 'Încearcă operatorul SAU, relaxează un criteriu sau apasă Resetează.' : state.q ? 'Încearcă alt cuvânt sau șterge căutarea.' : 'Categoria nu are încă produse.'));
     } else {
       grid.replaceChildren(...L.content.map(card));
     }
@@ -427,7 +622,8 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
           h('div', { class: 'stock' }, h('span', { class: 'led ' + st.cls }), st.text)),
         isAdmin() ? h('div', { class: 'admin-row' },
           h('button', { class: 'btn small', onclick: (e) => { e.stopPropagation(); openForm(p); } }, 'Editează'),
-          h('button', { class: 'btn small danger', onclick: (e) => { e.stopPropagation(); askDelete(p); } }, 'Șterge')) : null));
+          h('button', { class: 'btn small danger', onclick: (e) => { e.stopPropagation(); askDelete(p); } }, 'Șterge')) : null),
+      h('div', { class: 'card-actions' }, cartButton(p), favButton(p)));
     return el;
   }
   function renderPager() {
@@ -458,16 +654,22 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
     currentView = name;
     $('#listView').hidden = name !== 'list';
     $('#productView').hidden = name !== 'product';
+    $('#wishView').hidden = name !== 'wish';
+    $('#cartView').hidden = name !== 'cart';
+    $('#ordersView').hidden = name !== 'orders';
     if (name === 'list') document.title = 'PC Store';
+    renderNav();
   }
   function openProduct(p) { state.scroll = window.scrollY; location.hash = '#/produs/' + p.id; }
   // Căutarea / categoriile sunt în antet, deci te scot de pe pagina produsului înapoi la listă.
   function backToList() {
-    if (currentView !== 'product') return;
+    if (currentView === 'list') return;
     history.pushState(null, '', location.pathname + location.search + '#/');
     showView('list');
   }
   async function route() {
+    const pg = location.hash.match(/^#\/(favorite|cos|comenzi)$/);
+    if (pg) { openPage(pg[1]); return; }
     const m = location.hash.match(/^#\/produs\/(\d+)$/);
     if (!m) {
       showView('list');
@@ -512,6 +714,7 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
           h('table', { class: 'sheet' }, h('tbody', null,
             h('tr', null, h('th', { scope: 'row' }, 'Furnizor'), h('td', null, p.supplier.name)),
             h('tr', null, h('th', { scope: 'row' }, 'Livrare'), h('td', null, `${p.deliveryMethod.name}, ${p.deliveryMethod.cost === 0 ? 'gratuit' : money(p.deliveryMethod.cost) + ' lei'}`)))),
+          h('div', { class: 'actions' }, cartButton(p, true), favButton(p)),
           isAdmin() ? h('div', { class: 'actions' },
             h('button', { class: 'btn primary', onclick: () => openForm(p) }, 'Editează produsul'),
             h('button', { class: 'btn danger', onclick: () => askDelete(p) }, 'Șterge produsul')) : null,
@@ -588,6 +791,335 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
     } catch (err) { handleAuthLoss(err); $('#confirmDlg').close(); toast(errText(err), true); }
   }
 
+  /* ---------- filtre (preț, stoc, model, furnizor, livrare + ȘI / SAU) ---------- */
+  function renderFilterOptions() {
+    const mk = (box, items) => box.replaceChildren(...items.map((i) => h('label', null, h('input', { type: 'checkbox', value: i.id }), i.name)));
+    mk($('#fSups'), state.sups);
+    mk($('#fDels'), state.dels.map((d) => ({ id: d.id, name: `${d.name} (${d.cost === 0 ? 'gratuit' : money(d.cost) + ' lei'})` })));
+  }
+  function readFilters() {
+    const val = (id) => $(id).value.trim();
+    const checked = (sel) => [...document.querySelectorAll(sel + ' input:checked')].map((i) => Number(i.value));
+    return {
+      minPrice: val('#fMinPrice'), maxPrice: val('#fMaxPrice'), minStock: val('#fMinStock'), inStock: $('#fInStock').checked,
+      model: val('#fModel'), sup: checked('#fSups'), del: checked('#fDels'), op: document.querySelector('input[name="fOp"]:checked').value,
+    };
+  }
+  // Câte criterii sunt completate (categoria și căutarea din antet nu se numără: se aplică mereu cu ȘI)
+  function activeFilters() {
+    const f = state.f;
+    return (f.minPrice !== '' || f.maxPrice !== '' ? 1 : 0) + (f.minStock !== '' || f.inStock ? 1 : 0)
+      + (f.model ? 1 : 0) + (f.sup.length ? 1 : 0) + (f.del.length ? 1 : 0);
+  }
+  function updateFilterBadge() {
+    const n = activeFilters(), b = $('#fCount');
+    b.hidden = n === 0; b.textContent = String(n);
+  }
+  function applyFilters(e) {
+    e.preventDefault();
+    const f = readFilters();
+    if (f.minPrice !== '' && f.maxPrice !== '' && Number(f.minPrice) > Number(f.maxPrice)) { toast('Prețul minim nu poate depăși prețul maxim.', true); return; }
+    state.f = f; state.page = 0;
+    backToList(); updateFilterBadge(); loadList();
+  }
+  function resetFilters() {
+    $('#filterForm').reset();
+    state.f = defaultFilters(); state.page = 0;
+    updateFilterBadge(); loadList();
+  }
+
+  /* ---------- favorite și coș: stare + butoane ---------- */
+  const cartQty = () => (state.cart ? state.cart.items.reduce((n, i) => n + i.quantity, 0) : 0);
+  async function refreshUserData() {
+    state.wish = new Set(); state.cart = null;
+    if (state.user) {
+      try {
+        const [wish, cart] = await Promise.all([api('/wishlist'), api('/cart')]);
+        state.wish = new Set(wish.map((p) => p.id)); state.cart = cart;
+      } catch (err) { handleAuthLoss(err); }
+    }
+    renderNav();
+  }
+  function renderNav() {
+    const nav = $('#nav'); nav.replaceChildren();
+    const link = (href, text, n, view) => h('a', { href, 'aria-current': currentView === view ? 'page' : null }, text, n ? h('span', { class: 'count' }, n) : null);
+    nav.append(link('#/', 'Magazin', 0, 'list'), link('#/favorite', '♥ Favorite', state.wish.size, 'wish'), link('#/cos', 'Coș', cartQty(), 'cart'));
+    if (state.user) nav.append(link('#/comenzi', 'Comenzile mele', 0, 'orders'));
+  }
+  function needLogin(msg) {
+    if (state.user) return false;
+    toast(msg, true); openAuth('login');
+    return true;
+  }
+  const syncFav = () => document.querySelectorAll('.fav[data-id]').forEach((b) => {
+    const on = state.wish.has(Number(b.dataset.id));
+    b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Scoate din favorite' : 'Adaugă la favorite';
+  });
+  function favButton(p) {
+    const on = state.wish.has(p.id);
+    return h('button', { class: 'fav', type: 'button', 'data-id': p.id, 'aria-pressed': String(on), title: on ? 'Scoate din favorite' : 'Adaugă la favorite',
+      'aria-label': 'Favorite: ' + p.name, onclick: (e) => { e.stopPropagation(); toggleWish(p); } }, '♥');
+  }
+  function cartButton(p, big) {
+    return h('button', { class: 'btn' + (big ? ' primary' : ''), type: 'button', disabled: p.stock === 0,
+      onclick: (e) => { e.stopPropagation(); addToCart(p); } }, p.stock === 0 ? 'Indisponibil' : 'Adaugă în coș');
+  }
+  async function toggleWish(p) {
+    if (needLogin('Intră în cont ca să folosești lista de favorite.')) return;
+    try {
+      if (state.wish.has(p.id)) {
+        await api('/wishlist/' + p.id, { method: 'DELETE' });
+        state.wish.delete(p.id); toast('Scos din favorite: ' + p.name);
+      } else {
+        try { await api('/wishlist', { method: 'POST', body: { productId: p.id } }); } catch (e) { if (e.status !== 409) throw e; } // 409 = era deja acolo
+        state.wish.add(p.id); toast('Adăugat la favorite: ' + p.name);
+      }
+    } catch (err) { handleAuthLoss(err); toast(errText(err), true); return; }
+    renderNav(); syncFav();
+    if (currentView === 'wish') loadWishlist();
+  }
+  async function addToCart(p, quantity = 1) {
+    if (needLogin('Intră în cont ca să adaugi produse în coș.')) return;
+    try {
+      state.cart = await api('/cart/items', { method: 'POST', body: { productId: p.id, quantity } });
+      renderNav(); toast('Adăugat în coș: ' + p.name);
+    } catch (err) {
+      handleAuthLoss(err);
+      toast(err.status === 409 ? `Stoc insuficient pentru „${p.name}". Ai deja în coș cantitatea maximă disponibilă.` : errText(err), true);
+    }
+  }
+
+  /* ---------- pagini care cer cont: favorite, coș, comenzi ---------- */
+  function openPage(name) {
+    const pages = {
+      favorite: { view: 'wish', box: '#wishView', title: 'Favorite', what: 'lista de favorite', load: loadWishlist },
+      cos: { view: 'cart', box: '#cartView', title: 'Coșul tău', what: 'coșul', load: () => loadCart() },
+      comenzi: { view: 'orders', box: '#ordersView', title: 'Comenzile mele', what: 'comenzile', load: () => loadOrders(0) },
+    };
+    const pg = pages[name], box = $(pg.box);
+    showView(pg.view); window.scrollTo(0, 0);
+    document.title = pg.title + ' – PC Store';
+    if (!state.user) {
+      box.replaceChildren(h('div', { class: 'empty' }, h('b', null, 'Intră în cont'), `Ca să vezi ${pg.what} trebuie să fii autentificat.`,
+        h('div', { style: 'margin-top:14px' }, h('button', { class: 'btn primary', onclick: () => openAuth('login') }, 'Intră în cont'))));
+      return;
+    }
+    pg.load();
+  }
+  const pageError = (box, title, err) => box.replaceChildren(h('div', { class: 'empty' }, h('b', null, title), errText(err)));
+
+  async function loadWishlist() {
+    const box = $('#wishView');
+    box.replaceChildren(h('div', { class: 'skeleton', style: 'height:200px' }));
+    try {
+      const items = await api('/wishlist');
+      state.wish = new Set(items.map((p) => p.id)); renderNav();
+      box.replaceChildren(
+        h('h1', null, 'Favorite'),
+        h('p', { class: 'sub' }, items.length === 1 ? '1 produs salvat' : `${items.length} produse salvate`),
+        items.length
+          ? h('section', { class: 'grid' }, items.map((p) => card(p)))
+          : h('div', { class: 'empty' }, h('b', null, 'Nu ai produse favorite'), 'Apasă ♥ pe un produs ca să-l salvezi aici.',
+            h('div', { style: 'margin-top:14px' }, h('a', { class: 'btn primary', href: '#/' }, 'Vezi produsele'))));
+    } catch (err) { handleAuthLoss(err); pageError(box, 'Nu am putut încărca favoritele', err); }
+  }
+
+  /* ---------- coș ---------- */
+  const PROMO_RO = [[/does not exist/, 'Codul nu există.'], [/not active/, 'Codul nu este activ.'], [/not valid yet/, 'Codul nu este încă valabil.'],
+    [/expired/, 'Codul a expirat.'], [/usage limit/, 'Codul a atins limita de utilizări.'], [/already used/, 'Ai folosit deja acest cod pe contul tău.']];
+  const isPromoErr = (err) => err.status === 400 && (err.details || []).some((d) => d.field === 'promoCode');
+  function promoText(err) {
+    const d = (err.details || []).find((x) => x.field === 'promoCode'), m = d ? d.message : '';
+    const min = /minimum order amount is ([\d.]+) lei/.exec(m);
+    if (min) return `Comanda minimă pentru acest cod este ${money(min[1])} lei.`;
+    const hit = PROMO_RO.find(([re]) => re.test(m));
+    return hit ? hit[1] : 'Codul bonus nu poate fi folosit.';
+  }
+  // Cere coșul cu livrarea și codul alese. Un cod invalid se scoate, iar motivul se întoarce ca text.
+  async function fetchCart() {
+    const o = state.cartOpts, q = new URLSearchParams();
+    if (o.deliveryMethodId) q.set('deliveryMethodId', o.deliveryMethodId);
+    if (o.promoCode) q.set('promoCode', o.promoCode);
+    let promoMsg = null;
+    try { state.cart = await api('/cart?' + q); }
+    catch (err) {
+      if (!isPromoErr(err)) throw err;
+      promoMsg = promoText(err); o.promoCode = ''; q.delete('promoCode');
+      state.cart = await api('/cart?' + q);
+    }
+    const dm = state.cart.summary.deliveryMethod;
+    if (!o.deliveryMethodId && dm) o.deliveryMethodId = dm.id;
+    renderNav();
+    return promoMsg;
+  }
+  const delLabel = (d) => `${d.name} (${d.cost === 0 ? 'gratuit' : money(d.cost) + ' lei'})`;
+  function sumRows(s) {
+    const row = (k, v, cls) => h('div', { class: 'sum-row' + (cls ? ' ' + cls : '') }, h('span', null, k), h('span', null, v));
+    const dm = s.deliveryMethod;
+    return [
+      row('Produse', money(s.subtotal) + ' lei'),
+      s.discount > 0 ? row(`Reducere ${s.promo.code} (−${s.promo.discountPercent}%)`, '− ' + money(s.discount) + ' lei', 'disc') : null,
+      row(dm ? 'Livrare: ' + dm.name : 'Livrare', s.deliveryCost === 0 ? 'gratuit' : money(s.deliveryCost) + ' lei'),
+      row('Total', money(s.total) + ' lei', 'total'),
+    ];
+  }
+  async function loadCart(promoNote) {
+    const box = $('#cartView');
+    let promoMsg = promoNote || null;
+    try { promoMsg = (await fetchCart()) || promoMsg; }
+    catch (err) { handleAuthLoss(err); pageError(box, 'Nu am putut încărca coșul', err); return; }
+    renderCart(promoMsg);
+  }
+  function renderCart(promoMsg) {
+    const box = $('#cartView'), { items, summary: s } = state.cart, o = state.cartOpts;
+    if (!items.length) {
+      box.replaceChildren(h('h1', null, 'Coșul tău'), h('p', { class: 'sub' }, 'Nu ai produse în coș.'),
+        h('div', { class: 'empty' }, h('b', null, 'Coșul este gol'), 'Adaugă produse din magazin.',
+          h('div', { style: 'margin-top:14px' }, h('a', { class: 'btn primary', href: '#/' }, 'Înapoi la magazin'))));
+      return;
+    }
+    const lines = items.map((i) => {
+      const p = i.product;
+      return h('div', { class: 'line' },
+        h('div', null, h('a', { class: 'plink name', href: '#/produs/' + p.id }, p.name),
+          h('div', { class: 'unit' }, `${money(p.price)} lei / buc.`),
+          i.quantity > p.stock ? h('div', { class: 'promo-bad' }, `Stoc disponibil: ${p.stock}`) : null),
+        h('div', { class: 'qty', role: 'group', 'aria-label': 'Cantitate: ' + p.name },
+          h('button', { type: 'button', 'aria-label': 'Scade cantitatea', disabled: i.quantity <= 1, onclick: () => setQty(p, i.quantity - 1) }, '−'),
+          h('span', null, i.quantity),
+          h('button', { type: 'button', 'aria-label': 'Crește cantitatea', disabled: i.quantity >= p.stock, onclick: () => setQty(p, i.quantity + 1) }, '+')),
+        h('div', { class: 'total' }, money(i.lineTotal) + ' lei'),
+        h('button', { class: 'btn small danger', type: 'button', 'aria-label': 'Scoate din coș: ' + p.name, onclick: () => removeLine(p) }, '×'));
+    });
+    const delSel = h('select', { id: 'sumDel', 'aria-label': 'Modalitate de livrare', onchange: (e) => { o.deliveryMethodId = Number(e.target.value); loadCart(); } },
+      state.dels.map((d) => h('option', { value: d.id }, delLabel(d))));
+    delSel.value = String(o.deliveryMethodId);
+    const promoIn = h('input', { class: 'in', id: 'sumPromo', placeholder: 'ex. WELCOME10', maxlength: '40', value: o.promoCode, autocomplete: 'off', 'aria-label': 'Cod bonus' });
+    const applyPromo = () => { o.promoCode = promoIn.value.trim().toUpperCase(); loadCart(); };
+    promoIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); applyPromo(); } });
+    box.replaceChildren(
+      h('h1', null, 'Coșul tău'),
+      h('p', { class: 'sub' }, `${cartQty()} ${cartQty() === 1 ? 'bucată' : 'bucăți'}, ${items.length} ${items.length === 1 ? 'produs' : 'produse'}`),
+      h('div', { class: 'cart-grid' },
+        h('div', null, h('div', { class: 'lines' }, lines),
+          h('div', { style: 'margin-top:14px' }, h('button', { class: 'btn small', type: 'button', onclick: clearCart }, 'Golește coșul'))),
+        h('aside', { class: 'summary', 'aria-label': 'Sumar comandă' },
+          h('h2', null, 'Sumar comandă'),
+          sumRows(s),
+          h('div', { class: 'field' }, h('label', { for: 'sumDel' }, 'Modalitate de livrare'), delSel),
+          h('div', { class: 'field' }, h('label', { for: 'sumPromo' }, 'Cod bonus'),
+            h('div', { class: 'promo' }, promoIn, h('button', { class: 'btn', type: 'button', onclick: applyPromo }, 'Aplică')),
+            s.promo ? h('p', { class: 'promo-ok' }, `Cod aplicat: ${s.promo.code} (−${s.promo.discountPercent}% din valoarea produselor)`) : null,
+            promoMsg ? h('p', { class: 'promo-bad', role: 'alert' }, promoMsg) : null),
+          h('button', { class: 'btn primary', type: 'button', onclick: openCheckout }, 'Finalizează comanda'))));
+  }
+  async function setQty(p, quantity) {
+    try { await api('/cart/items/' + p.id, { method: 'PUT', body: { quantity } }); loadCart(); }
+    catch (err) { handleAuthLoss(err); toast(err.status === 409 ? `Stoc insuficient pentru „${p.name}".` : errText(err), true); loadCart(); }
+  }
+  async function removeLine(p) {
+    try { await api('/cart/items/' + p.id, { method: 'DELETE' }); toast('Scos din coș: ' + p.name); loadCart(); }
+    catch (err) { handleAuthLoss(err); toast(errText(err), true); loadCart(); }
+  }
+  async function clearCart() {
+    try { await api('/cart', { method: 'DELETE' }); loadCart(); }
+    catch (err) { handleAuthLoss(err); toast(errText(err), true); }
+  }
+
+  /* ---------- finalizare comandă ---------- */
+  function openCheckout() {
+    const o = state.cartOpts;
+    $('#cDel').replaceChildren(...state.dels.map((d) => h('option', { value: d.id }, delLabel(d))));
+    $('#cDel').value = String(o.deliveryMethodId);
+    $('#cPromo').value = o.promoCode || '';
+    for (const id of ['#kNumber', '#kExp', '#kCvv']) $(id).value = '';
+    if (!$('#cName').value && state.user) $('#cName').value = state.user.name;
+    $('#checkoutErr').replaceChildren();
+    paintCheckoutSummary(null);
+    $('#checkoutDlg').showModal(); $('#cName').focus();
+  }
+  function paintCheckoutSummary(promoMsg) {
+    const s = state.cart.summary;
+    $('#checkoutSummary').replaceChildren(h('h2', null, 'Sumar comandă'), ...sumRows(s).filter(Boolean),
+      s.promo ? h('p', { class: 'promo-ok' }, `Cod aplicat: ${s.promo.code}`) : null,
+      promoMsg ? h('p', { class: 'promo-bad', role: 'alert' }, promoMsg) : null);
+  }
+  // La schimbarea livrării sau a codului, recalculăm sumarul cu API-ul (GET /cart)
+  async function recalcCheckout() {
+    state.cartOpts.deliveryMethodId = Number($('#cDel').value);
+    state.cartOpts.promoCode = $('#cPromo').value.trim().toUpperCase();
+    try { const msg = await fetchCart(); $('#cPromo').value = state.cartOpts.promoCode; paintCheckoutSummary(msg); }
+    catch (err) { handleAuthLoss(err); $('#checkoutErr').replaceChildren(errBox(err)); }
+  }
+  async function submitCheckout(e) {
+    e.preventDefault();
+    const btn = $('#checkoutSubmit'); btn.disabled = true; $('#checkoutErr').replaceChildren();
+    const v = (id) => $(id).value.trim();
+    const body = {
+      shippingAddress: { fullName: v('#cName'), phone: v('#cPhone'), street: v('#cStreet'), city: v('#cCity'), county: v('#cCounty'), postalCode: v('#cZip') },
+      card: { holderName: v('#kName'), number: v('#kNumber'), expiry: v('#kExp'), cvv: v('#kCvv') },
+      deliveryMethodId: Number($('#cDel').value),
+      promoCode: v('#cPromo').toUpperCase() || undefined,
+    };
+    try {
+      const order = await api('/orders', { method: 'POST', body });
+      for (const id of ['#kName', '#kNumber', '#kExp', '#kCvv']) $(id).value = ''; // datele cardului nu rămân în pagină
+      $('#checkoutDlg').close();
+      state.cartOpts.promoCode = ''; state.openOrder = order.id; state.list = null; // stocul s-a schimbat: lista se reîncarcă
+      await refreshUserData();
+      toast(`Comanda #${order.id} a fost plasată. Total: ${money(order.total)} lei.`);
+      if (location.hash === '#/comenzi') openPage('comenzi'); else location.hash = '#/comenzi';
+    } catch (err) {
+      handleAuthLoss(err);
+      $('#checkoutErr').append(errBox(isPromoErr(err) ? { status: 0, message: promoText(err) } : err));
+      $('#checkoutErr').scrollIntoView({ block: 'nearest' });
+    } finally { btn.disabled = false; }
+  }
+
+  /* ---------- istoric comenzi ---------- */
+  const STATUS_RO = { PLACED: 'Plasată' };
+  const fmtDate = (s) => new Date(s).toLocaleString('ro-RO', { dateStyle: 'medium', timeStyle: 'short' });
+  async function loadOrders(page) {
+    const box = $('#ordersView');
+    box.replaceChildren(h('div', { class: 'skeleton', style: 'height:200px' }));
+    try {
+      const L = await api(`/orders?page=${page}&size=10`);
+      box.replaceChildren(
+        h('h1', null, 'Comenzile mele'),
+        h('p', { class: 'sub' }, L.totalElements === 1 ? '1 comandă' : `${L.totalElements} comenzi`),
+        ...(L.content.length ? L.content.map((o) => orderCard(o)) : [h('div', { class: 'empty' }, h('b', null, 'Nu ai comenzi încă'), 'După prima cumpărătură apare aici.',
+          h('div', { style: 'margin-top:14px' }, h('a', { class: 'btn primary', href: '#/' }, 'Vezi produsele')))]),
+        ...(L.totalPages > 1 ? [h('div', { class: 'pager' },
+          h('button', { class: 'btn small', disabled: L.page === 0, onclick: () => loadOrders(L.page - 1) }, 'Înapoi'),
+          h('span', null, `Pagina ${L.page + 1} din ${L.totalPages}`),
+          h('button', { class: 'btn small', disabled: L.page >= L.totalPages - 1, onclick: () => loadOrders(L.page + 1) }, 'Înainte'))] : []));
+      state.openOrder = null;
+    } catch (err) { handleAuthLoss(err); pageError(box, 'Nu am putut încărca comenzile', err); }
+  }
+  function orderCard(o) {
+    const a = o.shippingAddress, s = { subtotal: o.subtotal, discount: o.discount, deliveryCost: o.deliveryCost, total: o.total,
+      promo: o.promoCode ? { code: o.promoCode, discountPercent: '' } : null, deliveryMethod: o.deliveryMethod };
+    const row = (k, v, cls) => h('div', { class: 'sum-row' + (cls ? ' ' + cls : '') }, h('span', null, k), h('span', null, v));
+    return h('details', { class: 'order', open: state.openOrder === o.id },
+      h('summary', null, h('span', { class: 'oid' }, 'Comanda #' + o.id), h('span', { class: 'odate' }, fmtDate(o.createdAt)),
+        h('span', { class: 'tag' + (state.openOrder === o.id ? ' new' : '') }, STATUS_RO[o.status] || o.status),
+        h('span', { class: 'ototal' }, money(o.total) + ' lei')),
+      h('div', { class: 'obody' },
+        h('table', null,
+          h('thead', null, h('tr', null, h('th', null, 'Produs'), h('th', { class: 'n' }, 'Preț'), h('th', { class: 'n' }, 'Cant.'), h('th', { class: 'n' }, 'Total'))),
+          h('tbody', null, o.items.map((i) => h('tr', null,
+            h('td', null, i.productId ? h('a', { class: 'plink', href: '#/produs/' + i.productId }, i.name) : i.name),
+            h('td', { class: 'n' }, money(i.unitPrice)), h('td', { class: 'n' }, i.quantity), h('td', { class: 'n' }, money(i.lineTotal)))))),
+        h('div', { class: 'ogrid' },
+          h('div', null, h('h3', null, 'Adresa de livrare'), h('p', null, a.fullName), h('p', null, a.street), h('p', null, `${a.postalCode} ${a.city}, ${a.county}`), h('p', null, a.phone)),
+          h('div', null, h('h3', null, 'Livrare și plată'), h('p', null, o.deliveryMethod.name), h('p', null, `Card •••• ${o.payment.cardLast4}`), h('p', null, o.payment.cardHolder)),
+          h('div', null, h('h3', null, 'Sumar'),
+            row('Produse', money(s.subtotal) + ' lei'),
+            s.discount > 0 ? row(`Reducere ${o.promoCode || ''}`, '− ' + money(s.discount) + ' lei', 'disc') : null,
+            row('Livrare', s.deliveryCost === 0 ? 'gratuit' : money(s.deliveryCost) + ' lei'),
+            row('Total', money(s.total) + ' lei', 'total')))));
+  }
+
   /* ---------- pornire ---------- */
   function wire() {
     document.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) e.target.closest('dialog').close(); });
@@ -599,6 +1131,11 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
     $('#addKv').onclick = () => { const r = kvRow(); $('#kvRows').append(r); r.querySelector('input').focus(); };
     $('#addBtn').onclick = () => openForm(null);
     $('#confirmYes').onclick = doDelete;
+    $('#filterForm').addEventListener('submit', applyFilters);
+    $('#fReset').onclick = resetFilters;
+    $('#checkoutForm').addEventListener('submit', submitCheckout);
+    $('#cDel').addEventListener('change', recalcCheckout);
+    $('#cPromo').addEventListener('change', recalcCheckout);
     window.addEventListener('hashchange', route);
     $('#sort').onchange = (e) => { state.sort = e.target.value; state.page = 0; loadList(); };
     let timer;
@@ -610,11 +1147,12 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
   async function init() {
     wire();
     await restoreSession();
+    await refreshUserData();
     renderAccount();
     try {
       [state.cats, state.sups, state.dels] = await Promise.all([api('/categories', { auth: false }), api('/suppliers', { auth: false }), api('/delivery-methods', { auth: false })]);
     } catch (err) { toast(err.message, true); }
-    renderCats();
+    renderCats(); renderFilterOptions();
     route();
   }
   init();

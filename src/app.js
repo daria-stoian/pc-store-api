@@ -30,6 +30,10 @@ app.use('/categories', require('./routes/categories'));
 app.use('/suppliers', require('./routes/suppliers'));
 app.use('/delivery-methods', require('./routes/deliveryMethods'));
 app.use('/products', require('./routes/products'));
+app.use('/wishlist', require('./routes/wishlist'));
+app.use('/cart', require('./routes/cart'));
+app.use('/orders', require('./routes/orders'));
+app.use('/promo-codes', require('./routes/promoCodes'));
 
 app.use(notFound);
 app.use(errorHandler);

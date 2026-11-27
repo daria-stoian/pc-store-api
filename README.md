@@ -1,8 +1,10 @@
-# PC Store API — Raportarea I
+# PC Store API — Raportarea I + II
 
 REST API pentru un magazin de componente PC. **Node.js + Express, PostgreSQL, JWT, Swagger (OpenAPI).**
 
-Acoperă cerințele Raportării I: autentificare (admin și utilizator), adăugare/editare/ștergere produse (admin), câmpurile cerute pentru produs, răsfoire produse și categorii, căutare.
+Raportarea I: autentificare (admin și utilizator), adăugare/editare/ștergere produse (admin), câmpurile cerute pentru produs, răsfoire produse și categorii, căutare.
+
+Raportarea II: filtrare după preț, stoc, model, furnizor și modalitate de livrare cu operatori **ȘI / SAU**; favorite (wishlist); coș de cumpărături cu sumar (produse + livrare − reducere); plasarea comenzii (adresă, card, livrare, cod bonus opțional); istoric comenzi; coduri bonus (admin).
 
 ## Pornire rapidă (Windows)
 
@@ -58,6 +60,16 @@ Seed-ul adaugă 8 categorii, 4 furnizori (fictivi), 3 metode de livrare și 40 d
 | POST/PUT/DELETE | `/categories[/{id}]` | ADMIN | CRUD categorii |
 | GET, POST/PUT/DELETE | `/suppliers[/{id}]` | public / ADMIN | CRUD furnizori |
 | GET, POST/PUT/DELETE | `/delivery-methods[/{id}]` | public / ADMIN | CRUD metode de livrare |
+| GET | `/wishlist` | autentificat | Produsele favorite |
+| POST / DELETE | `/wishlist` , `/wishlist/{productId}` | autentificat | Adaugă (201, 409 dacă există) / scoate (204) |
+| GET | `/cart?deliveryMethodId=2&promoCode=PC20` | autentificat | Coșul + sumarul comenzii (subtotal, reducere, livrare, total) |
+| POST | `/cart/items` | autentificat | Adaugă produs `{productId, quantity}` (409 peste stoc) |
+| PUT / DELETE | `/cart/items/{productId}` | autentificat | Schimbă cantitatea / scoate linia |
+| DELETE | `/cart` | autentificat | Golește coșul |
+| POST | `/orders` | autentificat | Plasează comanda din coș (adresă, card, livrare, cod bonus) |
+| GET | `/orders`, `/orders/{id}` | autentificat | Istoricul propriu (comenzile altora → 404) |
+| GET | `/orders/all` | ADMIN | Toate comenzile |
+| GET, POST/PUT/DELETE | `/promo-codes[/{id}]` | ADMIN | CRUD coduri bonus |
 
 Autentificare: header `Authorization: Bearer <token>`. Fără token → **401**, rol insuficient → **403**.
 
@@ -114,15 +126,17 @@ Fișierul este `src/public/index.html`.
 ## Structura proiectului
 
 ```
-db/schema.sql              schema PostgreSQL (users, categories, suppliers, delivery_methods, products)
+db/schema.sql              schema PostgreSQL (+ wishlist_items, cart_items, orders, order_items, promo_codes)
 scripts/init-db.js         creează baza și tabelele
 scripts/seed.js            conturi, categorii, furnizori, livrări, produse (date în seedData.js)
 src/server.js              pornire server
 src/app.js                 Express, Swagger UI, montarea rutelor
 src/db.js                  pool pg (PostgreSQL)
 src/middleware/            auth (JWT + roluri), validate (Joi), errors
-src/routes/                auth, products, categories, suppliers, deliveryMethods, lookup (CRUD generic)
-src/services/              productService (query-uri, paginare, căutare)
+src/routes/                auth, products, categories, suppliers, deliveryMethods, wishlist, cart, orders, promoCodes
+src/services/              productService (filtre, paginare, căutare), cartService, pricingService, orderService
+src/utils/                 productQuery (validare filtre), money (calcule în bani), httpError
+postman/                   colecția Postman cu teste
 src/public/index.html      interfața web (HTML + CSS + JS, fără framework), servită la /
 src/docs/openapi.yaml      documentația Swagger
 ```
@@ -135,9 +149,37 @@ src/docs/openapi.yaml      documentația Swagger
 - **Căutare:** cuvintele din `q` trebuie să apară fiecare în nume sau descriere (ex. `q=ryzen 7`); caracterele `%` și `_` sunt tratate literal.
 - **Paginare:** `page` pornește de la 0, `size` între 1 și 100; răspunsul are `content`, `page`, `size`, `totalElements`, `totalPages`.
 
-## Pentru Raportarea II
+## Raportarea II — cum funcționează
 
-Schema curentă nu trebuie schimbată: `wishlist`, `cart_items`, `orders`, `order_items` și `promo_codes` doar vor referi `users(id)` și `products(id)`. Filtrarea (preț, stoc, furnizor, livrare, operatori și/sau) se poate adăuga în `productService.list` ca filtre suplimentare.
+**Filtrare** (pe `/products`, `/products/search`, `/categories/{id}/products`): `minPrice`, `maxPrice`, `inStock=true`, `minStock`, `maxStock`, `model` (text din nume), `supplierId` și `deliveryMethodId` (una sau mai multe valori: `1,3`), plus `operator=and|or`.
+`and` (implicit) = produsul trebuie să respecte toate criteriile; `or` = măcar unul. Categoria și căutarea `q` se aplică mereu cu ȘI. Mai multe valori la același criteriu (doi furnizori) înseamnă mereu SAU.
+Exemplu: `/products?maxPrice=1000&supplierId=2&operator=or`
+
+**Coș și sumar:** `total = produse − reducere + cost livrare`. Costul livrării vine din metoda aleasă (`deliveryMethodId`). Reducerea se calculează doar pe valoarea produselor.
+
+**Comanda** (`POST /orders`):
+```json
+{ "shippingAddress": { "fullName": "...", "phone": "0712345678", "street": "...", "city": "...", "county": "...", "postalCode": "010101" },
+  "card": { "holderName": "...", "number": "4242 4242 4242 4242", "expiry": "12/30", "cvv": "123" },
+  "deliveryMethodId": 1, "promoCode": "WELCOME10" }
+```
+Cardul se validează (algoritm Luhn, dată neexpirată, CVV), dar **plata este simulată**: se păstrează doar ultimele 4 cifre și numele titularului, niciodată numărul întreg sau CVV. Comanda se face într-o singură tranzacție: se blochează rândurile produselor, se verifică stocul (409 dacă nu ajunge), se scade stocul, se golește coșul. Prețurile și numele se copiază în comandă, deci istoricul rămâne corect chiar dacă produsul se modifică sau se șterge.
+
+**Coduri bonus** (reducere procentuală; condiții: activ, perioadă de valabilitate, număr maxim de utilizări, valoare minimă a comenzii, o singură folosire per utilizator). Create de seed:
+
+| Cod | Efect | Condiții |
+|---|---|---|
+| `WELCOME10` | 10% | o dată per utilizator |
+| `PC20` | 20% | comandă ≥ 3000 lei, max. 100 utilizări |
+| `EXPIRED5` | 5% | expirat (arată mesajul de eroare) |
+
+Card de test: `4242 4242 4242 4242`, expirare `12/30`, CVV `123`.
+
+**Interfața:** filtre cu ȘI/SAU în bara laterală, butoane inimă și „Adaugă în coș" pe fiecare produs, pagini `#/favorite`, `#/cos` (sumar + finalizare comandă) și `#/comenzi`.
+
+**Postman:** `postman/PC-Store-API.postman_collection.json` (folderele 7–11 acoperă Raportarea II; are teste automate). Swagger: `/api-docs`.
+
+**Actualizare de la Raportarea I:** `npm install`, apoi `npm run db:setup` (adaugă tabelele noi și codurile bonus, fără să șteargă datele existente).
 
 ## Împărțirea pe echipă (din schiță)
 

@@ -6,22 +6,19 @@ const asyncHandler = require('../utils/asyncHandler');
 const validate = require('../middleware/validate');
 const createLookupRouter = require('./lookup');
 const productService = require('../services/productService');
+const { listQuery: listQueryFor, toFilters } = require('../utils/productQuery');
 
 const router = express.Router();
 
 const idParam = Joi.object({ id: Joi.number().integer().positive().required() });
-const pagingQuery = Joi.object({
-  page: Joi.number().integer().min(0).default(0),
-  size: Joi.number().integer().min(1).max(100).default(20),
-  sort: Joi.string().valid('id', 'name', 'price', 'stock').default('id'),
-  order: Joi.string().lowercase().valid('asc', 'desc').default('asc'),
-});
+// Aceleași filtre ca la /products (mai puțin categoryId, care e deja în adresă)
+const pagingQuery = listQueryFor({ withCategory: false });
 
 // GET /categories/:id/products — produsele unei categorii (public, paginat)
 router.get('/:id/products', validate(idParam, 'params'), validate(pagingQuery, 'query'), asyncHandler(async (req, res) => {
   const cat = await db.query('SELECT id FROM categories WHERE id = $1', [req.params.id]);
   if (!cat.length) throw new HttpError(404, 'Category not found');
-  res.json(await productService.list({ categoryId: req.params.id }, req.query));
+  res.json(await productService.list(toFilters(req.query, { categoryId: req.params.id }), req.query));
 }));
 
 // GET /categories, GET /categories/:id, POST, PUT, DELETE (admin)

@@ -17,6 +17,8 @@ function errorHandler(err, req, res, next) {
     } else {
       status = 400; message = 'Invalid reference: categoryId, supplierId or deliveryMethodId does not exist';
     }
+  } else if (err.code === '23514') { // check_violation (ex. stoc sau preț negativ)
+    status = 400; message = 'Value violates a database constraint';
   } else if (err.type === 'entity.parse.failed') {
     status = 400; message = 'Malformed JSON body';
   }

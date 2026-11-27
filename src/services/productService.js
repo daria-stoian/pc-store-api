@@ -1,16 +1,19 @@
 const db = require('../db');
 const HttpError = require('../utils/httpError');
 
-const BASE_SELECT = `
-  SELECT p.id, p.name, p.description, p.specifications, p.price, p.stock,
-         p.category_id, c.name AS category_name,
-         p.supplier_id, s.name AS supplier_name,
-         p.delivery_method_id, d.name AS delivery_method_name, d.cost AS delivery_method_cost,
-         p.created_at, p.updated_at
+// Coloanele și JOIN-urile unui produs complet. Sunt separate ca să le poată refolosi și wishlist / coș.
+const PRODUCT_COLUMNS = `
+  p.id, p.name, p.description, p.specifications, p.price, p.stock,
+  p.category_id, c.name AS category_name,
+  p.supplier_id, s.name AS supplier_name,
+  p.delivery_method_id, d.name AS delivery_method_name, d.cost AS delivery_method_cost,
+  p.created_at, p.updated_at`;
+const PRODUCT_FROM = `
   FROM products p
   JOIN categories c       ON c.id = p.category_id
   JOIN suppliers s        ON s.id = p.supplier_id
   JOIN delivery_methods d ON d.id = p.delivery_method_id`;
+const BASE_SELECT = `SELECT ${PRODUCT_COLUMNS} ${PRODUCT_FROM}`;
 
 // Coloana JSONB vine deja parsată (obiect) din driverul pg.
 const parseJson = (v) => v ?? {};
@@ -41,12 +44,18 @@ const stripDiacritics = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''
 const foldSql = (col) => `translate(${col}, 'ăâîșşțţĂÂÎȘŞȚŢ', 'aaisstt' || 'AAISSTT')`;
 
 /**
- * Listă paginată.
- * filters: { categoryId?, q? }   q = cuvinte separate prin spațiu; fiecare trebuie să apară în nume, descriere SAU numele categoriei.
+ * Listă paginată cu filtre.
+ * filters:
+ *   q           - cuvinte separate prin spațiu; fiecare trebuie să apară în nume, descriere SAU numele categoriei (mereu ȘI)
+ *   categoryId  - o singură categorie (folosit de /categories/:id/products)                       (mereu ȘI)
+ *   Criterii combinate cu `operator` ('and' = toate trebuie îndeplinite, 'or' = măcar unul):
+ *   minPrice / maxPrice, minStock / maxStock / inStock, model (în nume), supplierIds[], deliveryMethodIds[], categoryIds[]
+ *   În interiorul unui criteriu cu mai multe valori (ex. două furnizoare) se aplică întotdeauna SAU.
  * paging:  { page (de la 0), size, sort, order }   (valorile sunt deja validate în rută)
  */
 async function list(filters, { page, size, sort, order }) {
-  const where = [];
+  const where = [];     // condiții obligatorii, legate cu AND
+  const criteria = [];  // criterii de filtrare, legate cu operatorul ales de utilizator
   const params = [];
 
   // Fiecare valoare adăugată în `params` primește placeholder-ul $<poziția ei>.
@@ -63,6 +72,38 @@ async function list(filters, { page, size, sort, order }) {
       where.push(`(${foldSql('p.name')} ILIKE ${ph} OR ${foldSql('p.description')} ILIKE ${ph}
         OR p.category_id IN (SELECT id FROM categories WHERE ${foldSql('name')} ILIKE ${ph}))`);
     }
+  }
+
+  // --- criterii (Raportarea II) ---
+  const has = (v) => v !== undefined && v !== null;
+  if (has(filters.minPrice) || has(filters.maxPrice)) {
+    const parts = [];
+    if (has(filters.minPrice)) parts.push(`p.price >= ${add(filters.minPrice)}`);
+    if (has(filters.maxPrice)) parts.push(`p.price <= ${add(filters.maxPrice)}`);
+    criteria.push(`(${parts.join(' AND ')})`);
+  }
+  if (has(filters.minStock) || has(filters.maxStock) || filters.inStock === true) {
+    const parts = [];
+    const min = Math.max(filters.minStock || 0, filters.inStock === true ? 1 : 0);
+    if (min > 0) parts.push(`p.stock >= ${add(min)}`);
+    if (has(filters.maxStock)) parts.push(`p.stock <= ${add(filters.maxStock)}`);
+    criteria.push(parts.length ? `(${parts.join(' AND ')})` : 'TRUE');
+  }
+  if (filters.model) {
+    criteria.push(`${foldSql('p.name')} ILIKE ${add(`%${escapeLike(stripDiacritics(filters.model))}%`)}`);
+  }
+  if (filters.supplierIds && filters.supplierIds.length) {
+    criteria.push(`p.supplier_id = ANY(${add(filters.supplierIds)}::int[])`);
+  }
+  if (filters.deliveryMethodIds && filters.deliveryMethodIds.length) {
+    criteria.push(`p.delivery_method_id = ANY(${add(filters.deliveryMethodIds)}::int[])`);
+  }
+  if (filters.categoryIds && filters.categoryIds.length) {
+    criteria.push(`p.category_id = ANY(${add(filters.categoryIds)}::int[])`);
+  }
+  if (criteria.length) {
+    // operator provine dintr-o listă albă (Joi .valid), deci poate fi pus în SQL în siguranță
+    where.push(`(${criteria.join(filters.operator === 'or' ? ' OR ' : ' AND ')})`);
   }
   const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
 
@@ -134,4 +175,4 @@ async function update(id, body) {
   );
 }
 
-module.exports = { list, getById, create, update, assertReferencesExist };
+module.exports = { list, getById, create, update, assertReferencesExist, toDto, PRODUCT_COLUMNS, PRODUCT_FROM };
