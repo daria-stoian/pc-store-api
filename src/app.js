@@ -5,6 +5,7 @@ const fs = require('fs');
 const YAML = require('yaml');
 const swaggerUi = require('swagger-ui-express');
 const { notFound, errorHandler } = require('./middleware/errors');
+const imageService = require('./services/imageService');
 
 const app = express();
 
@@ -22,6 +23,15 @@ app.use('/postman', express.static(path.join(__dirname, '..', 'postman')));
 
 // Interfața web (src/public/index.html) este servită la http://localhost:3000/
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Pozele încărcate de admin (uploads/products/...). Numele fișierelor sunt unice, deci pot sta în cache.
+app.use('/uploads', express.static(imageService.UPLOAD_DIR, {
+  maxAge: '7d',
+  setHeaders: (res, filePath) => {
+    res.set('X-Content-Type-Options', 'nosniff');
+    if (filePath.endsWith('.avif')) res.type('image/avif'); // lista de tipuri a serverului nu îl cunoaște
+  },
+}));
 
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 

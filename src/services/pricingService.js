@@ -37,7 +37,7 @@ async function evaluatePromo(q, rawCode, { userId, subtotalCents, lock = false }
     throw promoError(`minimum order amount is ${Number(promo.min_order_amount).toFixed(2)} lei`);
   }
   if (promo.one_per_user) {
-    const used = await q.query('SELECT 1 FROM orders WHERE user_id = $1 AND promo_code_id = $2 LIMIT 1', [userId, promo.id]);
+    const used = await q.query("SELECT 1 FROM orders WHERE user_id = $1 AND promo_code_id = $2 AND status <> 'CANCELLED' LIMIT 1", [userId, promo.id]);
     if (used.length) throw promoError('code was already used on this account');
   }
   return { promo, discountCents: Math.round((subtotalCents * promo.discount_percent) / 100) };

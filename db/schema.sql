@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS products (
   category_id        INTEGER NOT NULL REFERENCES categories (id),
   supplier_id        INTEGER NOT NULL REFERENCES suppliers (id),
   delivery_method_id INTEGER NOT NULL REFERENCES delivery_methods (id),
+  image_url          VARCHAR(500),            -- poza produsului (cale /uploads/... sau URL); NULL = fără poză
   created_at         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at         TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -91,7 +92,10 @@ CREATE TABLE IF NOT EXISTS promo_codes (
 CREATE TABLE IF NOT EXISTS orders (
   id                   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   user_id              INTEGER NOT NULL REFERENCES users (id),
-  status               VARCHAR(20) NOT NULL DEFAULT 'PLACED',
+  -- Stări: PROCESSING (în procesare) -> SHIPPED (expediată) -> DELIVERED (livrată); CANCELLED (anulată).
+  status               VARCHAR(20) NOT NULL DEFAULT 'PROCESSING'
+                       CHECK (status IN ('PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED')),
+  status_updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   subtotal             NUMERIC(12,2) NOT NULL CHECK (subtotal >= 0),
   discount             NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (discount >= 0),
   delivery_cost        NUMERIC(8,2)  NOT NULL DEFAULT 0 CHECK (delivery_cost >= 0),
@@ -122,3 +126,22 @@ CREATE TABLE IF NOT EXISTS order_items (
 
 CREATE INDEX IF NOT EXISTS idx_orders_user      ON orders (user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items (order_id);
+
+-- ---- Stări de comandă: migrare pentru bazele create înainte de această funcție ----
+-- (pe o bază nouă, comenzile de mai jos nu fac nimic; sunt sigure la rulări repetate)
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS status_updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+ALTER TABLE orders ALTER COLUMN status SET DEFAULT 'PROCESSING';
+UPDATE orders SET status = 'PROCESSING' WHERE status = 'PLACED';
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'orders_status_check') THEN
+    ALTER TABLE orders ADD CONSTRAINT orders_status_check
+      CHECK (status IN ('PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'));
+  END IF;
+END $$;
+CREATE INDEX IF NOT EXISTS idx_orders_status ON orders (status);
+
+-- ---- Poze de produs: migrare pentru bazele create înainte (pe o bază nouă nu face nimic) ----
+ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url VARCHAR(500);
+-- (o versiune anterioară punea ilustrații generate în /img/...; au fost eliminate, deci scoatem referințele)
+UPDATE products SET image_url = NULL WHERE image_url LIKE '/img/%';

@@ -123,6 +123,18 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
 .toast{padding:11px 16px;border-radius:4px;background:var(--silk);color:#0b2a21;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:340px}
 .toast.bad{background:var(--red);color:#2a0b06}
 
+/* ---------- poze produse ---------- */
+.card .pic{margin:-16px -16px 0;aspect-ratio:4/3;overflow:hidden;border-radius:5px 5px 0 0;background:var(--board)}
+.card .pic img{display:block;width:100%;height:100%;object-fit:cover}
+.pp-pic{margin:0 0 16px;max-width:520px;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--line);border-radius:6px;background:var(--board-deep)}
+.pp-pic img{display:block;width:100%;height:100%;object-fit:cover}
+.imgpick{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+/* cadrul gol pentru produsele fără poză */
+.noimg{display:flex;align-items:center;justify-content:center;width:100%;height:100%;box-sizing:border-box;padding:6px;text-align:center;color:var(--silk-dim);font-size:14px;background:repeating-linear-gradient(135deg,var(--board) 0 10px,var(--board-deep) 10px 20px)}
+.imgprev{flex:none;width:128px;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--line);border-radius:4px;background:var(--board)}
+.imgprev img{display:block;width:100%;height:100%;object-fit:cover}
+.imgprev .noimg{font-size:12px}
+.imgpick .hint{margin:6px 0;font-size:13px;color:var(--silk-dim)}
 /* ---------- pagina produsului ---------- */
 .pp{max-width:1100px;margin:0 auto;padding:22px 28px 70px}
 .crumbs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;font-size:14px;color:var(--silk-dim)}
@@ -183,6 +195,10 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
 .lines{display:grid;gap:10px}
 .line{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:16px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:var(--board-deep)}
 .line .name{font:600 17px/1.25 var(--display)}
+.lname{display:flex;align-items:center;gap:12px;min-width:0}
+.lname .thumb{flex:none;width:68px;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--line);border-radius:4px;background:var(--board)}
+.lname .thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.lname .thumb .noimg{font-size:11px;padding:2px}
 .line .unit{font-size:13px;color:var(--silk-dim);font-family:var(--mono)}
 .line .total{font:700 17px var(--mono);color:var(--gold);min-width:110px;text-align:right}
 .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:4px}
@@ -220,6 +236,25 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
 .ogrid p{margin:0}
 .tag{display:inline-block;padding:1px 9px;border:1px solid var(--line);border-radius:999px;font:600 12px/1.6 var(--mono);color:var(--silk-dim)}
 .tag.new{border-color:var(--led);color:var(--led)}
+.tag.st-PROCESSING,.tag.st-PLACED{border-color:var(--amber);color:var(--amber)}
+.tag.st-SHIPPED{border-color:#6cb4ff;color:#6cb4ff}
+.tag.st-DELIVERED{border-color:var(--led);color:var(--led)}
+.tag.st-CANCELLED{border-color:var(--red);color:var(--red)}
+.track{display:flex;align-items:center;margin:10px 0 4px;font-size:13px;color:var(--silk-dim)}
+.track .stp{display:flex;align-items:center;gap:8px;flex:1}
+.track .stp:last-child{flex:0 0 auto}
+.track .dot{width:14px;height:14px;flex:none;border-radius:50%;border:2px solid var(--line);background:var(--board)}
+.track .bar{flex:1;height:2px;min-width:16px;margin:0 6px;background:var(--line)}
+.track .stp.done .dot{background:var(--led);border-color:var(--led)}
+.track .stp.done .bar{background:var(--led)}
+.track .stp.now .dot{box-shadow:0 0 0 3px rgba(91,229,132,.25)}
+.track .stp.now .lbl{color:var(--silk);font-weight:600}
+.warnbar{margin:0 0 16px;padding:12px 14px;border:1px solid var(--amber);border-radius:6px;color:var(--amber);font-size:14px}
+.ocancelled{margin:10px 0 4px;color:var(--red);font-size:14px}
+.oact{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.oask{flex:1 1 100%;font-size:14px;color:var(--silk)}
+.ofilter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.ofilter .btn[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 .note{padding:10px 12px;border:1px dashed var(--line);border-radius:6px;font-size:13px;color:var(--silk-dim)}
 .sect{margin:6px 0 10px;font:600 15px var(--display);color:var(--silk-dim);letter-spacing:.02em}
 
@@ -356,6 +391,11 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
       <div id="formErr"></div>
       <div class="field"><label for="fName">Nume</label><input id="fName" required maxlength="200"></div>
       <div class="field"><label for="fDesc">Descriere</label><textarea id="fDesc" maxlength="5000"></textarea></div>
+      <div class="field"><label for="fImg">Poză produs</label>
+        <div class="imgpick"><div class="imgprev" id="fImgBox"></div>
+          <div><input id="fImg" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif">
+            <p class="hint" id="fImgHint"></p>
+            <button type="button" class="btn small danger" id="fImgDel" hidden>Elimină poza</button></div></div></div>
       <div class="row2">
         <div class="field"><label for="fPrice">Preț (lei)</label><input id="fPrice" type="number" step="0.01" min="0" required></div>
         <div class="field"><label for="fStock">Stoc (bucăți)</label><input id="fStock" type="number" step="1" min="0" required></div>
@@ -463,10 +503,11 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
 
   async function api(path, { method = 'GET', body, auth = true } = {}) {
     const headers = {};
-    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const isFile = typeof Blob !== 'undefined' && body instanceof Blob; // poză: se trimite brută, cu tipul ei
+    if (body !== undefined) headers['Content-Type'] = isFile ? body.type : 'application/json';
     if (auth && state.token) headers.Authorization = 'Bearer ' + state.token;
     let res;
-    try { res = await fetch(path, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined }); }
+    try { res = await fetch(path, { method, headers, body: body !== undefined ? (isFile ? body : JSON.stringify(body)) : undefined }); }
     catch { throw { status: 0, message: 'Nu mă pot conecta la server. Verifică dacă rulează (npm run dev).' }; }
     if (res.status === 204) return null;
     let data = null;
@@ -486,7 +527,7 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
   function errText(err) {
     if (err.status === 403) return 'Nu ai drepturi de administrator pentru această acțiune.';
     if (err.status === 401) return 'Nu ești autentificat sau sesiunea a expirat. Intră din nou în cont.';
-    if (err.status === 400) return 'Verifică datele introduse.';
+    if (err.status === 400 && !/image/i.test(err.message || '')) return 'Verifică datele introduse.';
     if (err.status === 409 && /stock/i.test(err.message)) return 'Stoc insuficient pentru unele produse. Ajustează cantitățile din coș.';
     if (err.status === 409) return 'Există deja o înregistrare cu aceste date.';
     return err.message;
@@ -610,10 +651,36 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
     }
     renderPager();
   }
+  /* ---------- poze produse ---------- */
+  // Fiecare produs are propria poză (încărcată de admin). Fără poză: un cadru gol cu textul „Fără poză”.
+  const IMG_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif'], IMG_MAX = 3 * 1024 * 1024;
+  let imgState = { file: null, remove: false }; // alegerea din formularul de produs
+  const noPhoto = () => h('div', { class: 'noimg' }, 'Fără poză');
+  function picture(p, alt) {
+    if (!p.imageUrl) return noPhoto();
+    const img = h('img', { src: p.imageUrl, alt: alt || '', loading: 'lazy', decoding: 'async' });
+    // dacă poza nu se poate încărca (fișier șters, link stricat), arătăm cadrul gol
+    img.addEventListener('error', () => img.replaceWith(noPhoto()), { once: true });
+    return img;
+  }
+  const IMG_HINT = 'PNG, JPG, WebP, GIF sau AVIF, maximum 3 MB.';
+  // Mesaj în română pentru erorile de la încărcarea pozei (serverul răspunde în engleză)
+  function imgErrText(err) {
+    const m = /Unsupported image format \(([^)]+)\)/.exec(err.message || '');
+    if (m) return `Fișierul este de fapt în format ${m[1]}, care nu e acceptat (chiar dacă numele se termină în .jpg sau .png). Salvează-l ca JPG sau PNG și încearcă din nou.`;
+    if (err.status === 400) return 'Fișierul nu este o poză validă. Deschide-l într-un program (Paint, Fotografii) și salvează-l ca JPG sau PNG, apoi încearcă din nou.';
+    if (err.status === 413) return 'Poza este prea mare (maximum 3 MB).';
+    if (err.status === 415) return 'Tip de fișier neacceptat. Folosește PNG, JPG, WebP, GIF sau AVIF.';
+    return errText(err);
+  }
+  const setImgHint = (t) => { $('#fImgHint').textContent = t || IMG_HINT; };
+  const setPreview = (url) => $('#fImgBox').replaceChildren(url ? h('img', { src: url, alt: 'Previzualizare poză' }) : noPhoto());
+
   function card(p) {
     const st = stockInfo(p.stock);
     const specs = Object.entries(p.specifications || {}).slice(0, 3);
     const el = h('article', { class: 'card', tabindex: '0', 'aria-label': p.name, onclick: () => openProduct(p), onkeydown: (e) => { if (e.key === 'Enter' && e.target === el) openProduct(p); } },
+      h('div', { class: 'pic' }, picture(p, '')),
       h('span', { class: 'cat' }, p.category.name),
       h('h3', null, h('a', { class: 'plink', href: '#/produs/' + p.id }, p.name)),
       specs.length ? h('dl', { class: 'spec' }, specs.map(([k, v]) => h('div', null, h('dt', null, label(k)), h('dd', null, String(v))))) : null,
@@ -668,7 +735,7 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
     showView('list');
   }
   async function route() {
-    const pg = location.hash.match(/^#\/(favorite|cos|comenzi)$/);
+    const pg = location.hash.match(/^#\/(favorite|cos|comenzi|comenzi-admin)$/);
     if (pg) { openPage(pg[1]); return; }
     const m = location.hash.match(/^#\/produs\/(\d+)$/);
     if (!m) {
@@ -703,6 +770,7 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
         h('span', null, '›'), h('span', { 'aria-current': 'page' }, p.name)),
       h('div', { class: 'pp-grid' },
         h('div', null,
+          h('div', { class: 'pp-pic' }, picture(p, p.name)),
           h('span', { class: 'pill' }, p.category.name),
           h('h1', null, p.name),
           h('p', { class: 'lead' }, p.description || 'Fără descriere.'),
@@ -747,6 +815,11 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
     const rows = $('#kvRows'); rows.replaceChildren();
     const entries = p ? Object.entries(p.specifications || {}) : [];
     (entries.length ? entries : [['', '']]).forEach(([k, v]) => rows.append(kvRow(k, String(v))));
+    imgState = { file: null, remove: false };
+    $('#fImg').value = '';
+    setPreview(p ? p.imageUrl : null);
+    $('#fImgDel').hidden = !(p && p.imageUrl);
+    setImgHint();
     $('#formDlg').showModal(); $('#fName').focus();
   }
   async function submitForm(e) {
@@ -764,9 +837,15 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
       categoryId: Number($('#fCat').value), supplierId: Number($('#fSup').value), deliveryMethodId: Number($('#fDel').value),
     };
     try {
-      const saved = await api(editing ? '/products/' + editing.id : '/products', { method: editing ? 'PUT' : 'POST', body });
+      let saved = await api(editing ? '/products/' + editing.id : '/products', { method: editing ? 'PUT' : 'POST', body });
+      let imgErr = null;
+      try { // poza se încarcă (sau se scoate) după ce produsul e salvat, ca să avem un id
+        if (imgState.file) saved = await api(`/products/${saved.id}/image`, { method: 'PUT', body: imgState.file });
+        else if (imgState.remove && saved.imageUrl) saved = await api(`/products/${saved.id}/image`, { method: 'DELETE' });
+      } catch (err) { handleAuthLoss(err); imgErr = err; }
       $('#formDlg').close();
-      toast(editing ? `Salvat: ${saved.name}` : `Adăugat: ${saved.name}`);
+      toast(imgErr ? `Produsul a fost salvat, dar poza nu s-a încărcat. ${imgErrText(imgErr)}`
+        : editing ? `Salvat: ${saved.name}` : `Adăugat: ${saved.name}`, !!imgErr);
       if (currentView === 'product' && editing) { currentProduct = saved; renderProduct(); }
       loadList();
     } catch (err) { handleAuthLoss(err); $('#formErr').append(errBox(err)); }
@@ -844,7 +923,8 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
     const nav = $('#nav'); nav.replaceChildren();
     const link = (href, text, n, view) => h('a', { href, 'aria-current': currentView === view ? 'page' : null }, text, n ? h('span', { class: 'count' }, n) : null);
     nav.append(link('#/', 'Magazin', 0, 'list'), link('#/favorite', '♥ Favorite', state.wish.size, 'wish'), link('#/cos', 'Coș', cartQty(), 'cart'));
-    if (state.user) nav.append(link('#/comenzi', 'Comenzile mele', 0, 'orders'));
+    if (state.user) nav.append(link('#/comenzi', 'Comenzile mele', 0, state.ordersAll ? '-' : 'orders'));
+    if (isAdmin()) nav.append(link('#/comenzi-admin', 'Toate comenzile', 0, state.ordersAll ? 'orders' : '-'));
   }
   function needLogin(msg) {
     if (state.user) return false;
@@ -894,14 +974,20 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
     const pages = {
       favorite: { view: 'wish', box: '#wishView', title: 'Favorite', what: 'lista de favorite', load: loadWishlist },
       cos: { view: 'cart', box: '#cartView', title: 'Coșul tău', what: 'coșul', load: () => loadCart() },
-      comenzi: { view: 'orders', box: '#ordersView', title: 'Comenzile mele', what: 'comenzile', load: () => loadOrders(0) },
+      comenzi: { view: 'orders', box: '#ordersView', title: 'Comenzile mele', what: 'comenzile', load: () => loadOrders(0, '') },
+      'comenzi-admin': { view: 'orders', box: '#ordersView', title: 'Toate comenzile', what: 'comenzile clienților', load: () => loadOrders(0, '') },
     };
     const pg = pages[name], box = $(pg.box);
+    state.ordersAll = name === 'comenzi-admin'; // pagina de admin cu toate comenzile
     showView(pg.view); window.scrollTo(0, 0);
     document.title = pg.title + ' – PC Store';
     if (!state.user) {
       box.replaceChildren(h('div', { class: 'empty' }, h('b', null, 'Intră în cont'), `Ca să vezi ${pg.what} trebuie să fii autentificat.`,
         h('div', { style: 'margin-top:14px' }, h('button', { class: 'btn primary', onclick: () => openAuth('login') }, 'Intră în cont'))));
+      return;
+    }
+    if (name === 'comenzi-admin' && !isAdmin()) {
+      box.replaceChildren(h('div', { class: 'empty' }, h('b', null, 'Acces interzis'), 'Această pagină este doar pentru administratori.'));
       return;
     }
     pg.load();
@@ -981,9 +1067,10 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
     const lines = items.map((i) => {
       const p = i.product;
       return h('div', { class: 'line' },
-        h('div', null, h('a', { class: 'plink name', href: '#/produs/' + p.id }, p.name),
-          h('div', { class: 'unit' }, `${money(p.price)} lei / buc.`),
-          i.quantity > p.stock ? h('div', { class: 'promo-bad' }, `Stoc disponibil: ${p.stock}`) : null),
+        h('div', { class: 'lname' }, h('span', { class: 'thumb' }, picture(p, '')),
+          h('div', null, h('a', { class: 'plink name', href: '#/produs/' + p.id }, p.name),
+            h('div', { class: 'unit' }, `${money(p.price)} lei / buc.`),
+            i.quantity > p.stock ? h('div', { class: 'promo-bad' }, `Stoc disponibil: ${p.stock}`) : null)),
         h('div', { class: 'qty', role: 'group', 'aria-label': 'Cantitate: ' + p.name },
           h('button', { type: 'button', 'aria-label': 'Scade cantitatea', disabled: i.quantity <= 1, onclick: () => setQty(p, i.quantity - 1) }, '−'),
           h('span', null, i.quantity),
@@ -1077,18 +1164,27 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
   }
 
   /* ---------- istoric comenzi ---------- */
-  const STATUS_RO = { PLACED: 'Plasată' };
+  const STATUS_RO = { PROCESSING: 'În procesare', SHIPPED: 'Expediată', DELIVERED: 'Livrată', CANCELLED: 'Anulată', PLACED: 'În procesare' };
+  const STEPS = ['PROCESSING', 'SHIPPED', 'DELIVERED'];
+  const FILTERS = [['', 'Toate'], ['PROCESSING', 'În procesare'], ['SHIPPED', 'Expediate'], ['DELIVERED', 'Livrate'], ['CANCELLED', 'Anulate']];
   const fmtDate = (s) => new Date(s).toLocaleString('ro-RO', { dateStyle: 'medium', timeStyle: 'short' });
-  async function loadOrders(page) {
-    const box = $('#ordersView');
+  async function loadOrders(page = 0, status = state.ordersStatus || '') {
+    const all = !!state.ordersAll, box = $('#ordersView');
+    state.ordersStatus = status; state.ordersPage = page;
     box.replaceChildren(h('div', { class: 'skeleton', style: 'height:200px' }));
     try {
-      const L = await api(`/orders?page=${page}&size=10`);
+      const L = await api(`${all ? '/orders/all' : '/orders'}?page=${page}&size=10${status ? '&status=' + status : ''}`);
       box.replaceChildren(
-        h('h1', null, 'Comenzile mele'),
+        h('h1', null, all ? 'Toate comenzile' : 'Comenzile mele'),
         h('p', { class: 'sub' }, L.totalElements === 1 ? '1 comandă' : `${L.totalElements} comenzi`),
-        ...(L.content.length ? L.content.map((o) => orderCard(o)) : [h('div', { class: 'empty' }, h('b', null, 'Nu ai comenzi încă'), 'După prima cumpărătură apare aici.',
-          h('div', { style: 'margin-top:14px' }, h('a', { class: 'btn primary', href: '#/' }, 'Vezi produsele')))]),
+        ...(L.content.length && L.content[0].cancellable === undefined ? [h('div', { class: 'warnbar', role: 'alert' },
+          'Serverul rulează o versiune veche: nu trimite starea comenzilor. Oprește-l (Ctrl+C), rulează „npm run db:init”, apoi pornește-l din nou cu „npm start”.')] : []),
+        h('div', { class: 'ofilter', role: 'group', 'aria-label': 'Filtrează după stare' },
+          FILTERS.map(([v, t]) => h('button', { class: 'btn small', 'aria-pressed': String(v === status), onclick: () => loadOrders(0, v) }, t))),
+        ...(L.content.length ? L.content.map((o) => orderCard(o, all)) : [h('div', { class: 'empty' },
+          h('b', null, status ? 'Nicio comandă cu această stare' : 'Nu ai comenzi încă'),
+          status ? 'Alege altă stare sau „Toate”.' : 'După prima cumpărătură apare aici.',
+          status ? null : h('div', { style: 'margin-top:14px' }, h('a', { class: 'btn primary', href: '#/' }, 'Vezi produsele')))]),
         ...(L.totalPages > 1 ? [h('div', { class: 'pager' },
           h('button', { class: 'btn small', disabled: L.page === 0, onclick: () => loadOrders(L.page - 1) }, 'Înapoi'),
           h('span', null, `Pagina ${L.page + 1} din ${L.totalPages}`),
@@ -1096,15 +1192,52 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
       state.openOrder = null;
     } catch (err) { handleAuthLoss(err); pageError(box, 'Nu am putut încărca comenzile', err); }
   }
-  function orderCard(o) {
-    const a = o.shippingAddress, s = { subtotal: o.subtotal, discount: o.discount, deliveryCost: o.deliveryCost, total: o.total,
-      promo: o.promoCode ? { code: o.promoCode, discountPercent: '' } : null, deliveryMethod: o.deliveryMethod };
+  // Bara de progres: În procesare → Expediată → Livrată (sau mesajul de anulare)
+  function statusTrack(o) {
+    if (o.status === 'CANCELLED') return h('p', { class: 'ocancelled' }, 'Comanda a fost anulată la ' + fmtDate(o.statusUpdatedAt) + '.');
+    const cur = Math.max(0, STEPS.indexOf(o.status));
+    return h('div', { class: 'track', role: 'list', 'aria-label': 'Starea comenzii' }, STEPS.map((st, i) =>
+      h('div', { class: 'stp' + (i < cur || o.status === 'DELIVERED' ? ' done' : '') + (i === cur ? ' now' : ''), role: 'listitem' },
+        h('span', { class: 'dot' }), h('span', { class: 'lbl' }, STATUS_RO[st]), i < STEPS.length - 1 ? h('span', { class: 'bar' }) : null)));
+  }
+  function orderActions(o, admin) {
+    const btn = (cls, text, onclick) => h('button', { class: ('btn small ' + cls).trim(), onclick }, text);
+    const box = h('div', { class: 'oact' });
+    const normal = () => {
+      const acts = [];
+      if (admin && o.status === 'PROCESSING') acts.push(btn('primary', 'Marchează ca expediată', (e) => orderAction(o, 'ship', e.currentTarget)));
+      if (admin && o.status === 'SHIPPED') acts.push(btn('primary', 'Marchează ca livrată', (e) => orderAction(o, 'deliver', e.currentTarget)));
+      if (o.cancellable) acts.push(btn('danger', 'Anulează comanda', ask));
+      box.replaceChildren(...acts);
+    };
+    // Confirmarea e în pagină, nu cu confirm(): fereastra nativă este blocată în unele browsere încorporate (de ex. în editor)
+    const ask = () => box.replaceChildren(
+      h('span', { class: 'oask' }, `Sigur vrei să anulezi comanda #${o.id}? Produsele se întorc în stoc.`),
+      btn('danger', 'Da, anulează', (e) => orderAction(o, 'cancel', e.currentTarget)),
+      btn('', 'Nu, o păstrez', normal));
+    normal();
+    return box.childNodes.length ? box : null;
+  }
+  async function orderAction(o, kind, btn) {
+    btn.disabled = true;
+    try {
+      if (kind === 'cancel') await api(`/orders/${o.id}/cancel`, { method: 'POST' });
+      else await api(`/orders/${o.id}/status`, { method: 'PATCH', body: { status: kind === 'ship' ? 'SHIPPED' : 'DELIVERED' } });
+      toast({ cancel: `Comanda #${o.id} a fost anulată.`, ship: `Comanda #${o.id} este expediată.`, deliver: `Comanda #${o.id} este livrată.` }[kind]);
+      state.list = null; state.openOrder = o.id; // stocul se poate schimba (la anulare): lista de produse se reîncarcă
+      await loadOrders(state.ordersPage || 0);
+    } catch (err) { handleAuthLoss(err); toast(errText(err), true); btn.disabled = false; }
+  }
+  function orderCard(o, admin) {
+    const a = o.shippingAddress;
     const row = (k, v, cls) => h('div', { class: 'sum-row' + (cls ? ' ' + cls : '') }, h('span', null, k), h('span', null, v));
-    return h('details', { class: 'order', open: state.openOrder === o.id },
+    return h('details', { class: 'order', open: state.openOrder === o.id || o.status === 'PROCESSING' || o.status === 'SHIPPED' }, // cele active sunt deschise: progresul și butoanele se văd direct
       h('summary', null, h('span', { class: 'oid' }, 'Comanda #' + o.id), h('span', { class: 'odate' }, fmtDate(o.createdAt)),
-        h('span', { class: 'tag' + (state.openOrder === o.id ? ' new' : '') }, STATUS_RO[o.status] || o.status),
+        admin && o.user ? h('span', { class: 'odate' }, `${o.user.name} · ${o.user.email}`) : null,
+        h('span', { class: 'tag st-' + o.status }, STATUS_RO[o.status] || o.status),
         h('span', { class: 'ototal' }, money(o.total) + ' lei')),
       h('div', { class: 'obody' },
+        statusTrack(o),
         h('table', null,
           h('thead', null, h('tr', null, h('th', null, 'Produs'), h('th', { class: 'n' }, 'Preț'), h('th', { class: 'n' }, 'Cant.'), h('th', { class: 'n' }, 'Total'))),
           h('tbody', null, o.items.map((i) => h('tr', null,
@@ -1114,10 +1247,11 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
           h('div', null, h('h3', null, 'Adresa de livrare'), h('p', null, a.fullName), h('p', null, a.street), h('p', null, `${a.postalCode} ${a.city}, ${a.county}`), h('p', null, a.phone)),
           h('div', null, h('h3', null, 'Livrare și plată'), h('p', null, o.deliveryMethod.name), h('p', null, `Card •••• ${o.payment.cardLast4}`), h('p', null, o.payment.cardHolder)),
           h('div', null, h('h3', null, 'Sumar'),
-            row('Produse', money(s.subtotal) + ' lei'),
-            s.discount > 0 ? row(`Reducere ${o.promoCode || ''}`, '− ' + money(s.discount) + ' lei', 'disc') : null,
-            row('Livrare', s.deliveryCost === 0 ? 'gratuit' : money(s.deliveryCost) + ' lei'),
-            row('Total', money(s.total) + ' lei', 'total')))));
+            row('Produse', money(o.subtotal) + ' lei'),
+            o.discount > 0 ? row(`Reducere ${o.promoCode || ''}`, '− ' + money(o.discount) + ' lei', 'disc') : null,
+            row('Livrare', o.deliveryCost === 0 ? 'gratuit' : money(o.deliveryCost) + ' lei'),
+            row('Total', money(o.total) + ' lei', 'total'))),
+        orderActions(o, admin)));
   }
 
   /* ---------- pornire ---------- */
@@ -1129,6 +1263,24 @@ dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;f
     $('#authForm').addEventListener('submit', submitAuth);
     $('#productForm').addEventListener('submit', submitForm);
     $('#addKv').onclick = () => { const r = kvRow(); $('#kvRows').append(r); r.querySelector('input').focus(); };
+    $('#fImg').onchange = (e) => {
+      const f = e.target.files[0];
+      $('#formErr').replaceChildren();
+      if (!f) { imgState.file = null; return; }
+      if (!IMG_TYPES.includes(f.type) || f.size > IMG_MAX) {
+        e.target.value = ''; imgState.file = null;
+        $('#formErr').append(errBox({ message: !IMG_TYPES.includes(f.type) ? 'Alege o poză PNG, JPG, WebP, GIF sau AVIF.' : 'Poza este prea mare (maximum 3 MB).' }));
+        return;
+      }
+      imgState.file = f; imgState.remove = false;
+      setPreview(URL.createObjectURL(f));
+      $('#fImgDel').hidden = true; setImgHint('Poza aleasă va fi încărcată la salvare.');
+    };
+    $('#fImgDel').onclick = () => {
+      imgState.file = null; imgState.remove = true; $('#fImg').value = '';
+      setPreview(null);
+      $('#fImgDel').hidden = true; setImgHint('Poza va fi eliminată la salvare.');
+    };
     $('#addBtn').onclick = () => openForm(null);
     $('#confirmYes').onclick = doDelete;
     $('#filterForm').addEventListener('submit', applyFilters);

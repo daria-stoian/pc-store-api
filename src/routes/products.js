@@ -6,6 +6,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const validate = require('../middleware/validate');
 const { adminOnly } = require('../middleware/auth');
 const productService = require('../services/productService');
+const imageService = require('../services/imageService');
 const { listQuery: listQueryFor, toFilters } = require('../utils/productQuery');
 
 const router = express.Router();
@@ -26,6 +27,10 @@ const productBody = Joi.object({
   categoryId: Joi.number().integer().positive().required(),
   supplierId: Joi.number().integer().positive().required(),
   deliveryMethodId: Joi.number().integer().positive().required(),
+  // adresa pozei: cale locală (/uploads/...) sau URL http(s); gol/null = fără poză.
+  // Dacă lipsește la PUT, poza existentă se păstrează. Fișierele se încarcă prin PUT /products/{id}/image.
+  imageUrl: Joi.string().trim().max(500).pattern(/^(\/(?!\/)\S*|https?:\/\/\S+)$/).allow('', null)
+    .messages({ 'string.pattern.base': "'imageUrl' must be a path starting with / or an http(s) URL" }),
 });
 
 // GET /products?page=0&size=20&sort=price&order=asc — public
@@ -55,14 +60,52 @@ router.post('/', adminOnly, validate(productBody), asyncHandler(async (req, res)
 router.put('/:id', adminOnly, validate(idParam, 'params'), validate(productBody), asyncHandler(async (req, res) => {
   if (!(await productService.getById(req.params.id))) throw new HttpError(404, 'Product not found');
   await productService.assertReferencesExist(req.body);
+  // dacă PUT schimbă sau scoate imageUrl, fișierul încărcat înainte nu mai e necesar
+  const previous = req.body.imageUrl !== undefined ? await productService.getImageUrl(req.params.id) : null;
   await productService.update(req.params.id, req.body);
+  if (previous && previous !== (req.body.imageUrl || null)) await imageService.removeIfUploaded(previous);
   res.json(await productService.getById(req.params.id));
 }));
 
 router.delete('/:id', adminOnly, validate(idParam, 'params'), asyncHandler(async (req, res) => {
-  const deleted = await db.query('DELETE FROM products WHERE id = $1 RETURNING id', [req.params.id]);
+  const deleted = await db.query('DELETE FROM products WHERE id = $1 RETURNING id, image_url', [req.params.id]);
   if (!deleted.length) throw new HttpError(404, 'Product not found');
+  await imageService.removeIfUploaded(deleted[0].image_url); // șterge și fișierul pozei încărcate
   res.status(204).end();
+}));
+
+// PUT /products/:id/image — ADMIN. Poza se trimite ca fișier brut în corp (Content-Type: image/png | jpeg | webp | gif | avif, max 3 MB).
+// Ordinea contează: întâi se verifică autentificarea, abia apoi se citește fișierul.
+router.put('/:id/image', adminOnly, validate(idParam, 'params'),
+  express.raw({ type: ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif'], limit: imageService.MAX_BYTES }),
+  asyncHandler(async (req, res) => {
+    const id = req.params.id;
+    if (!(await productService.getById(id))) throw new HttpError(404, 'Product not found');
+    if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+      throw new HttpError(415, 'Send the image as the raw request body with Content-Type image/png, image/jpeg, image/webp, image/gif or image/avif');
+    }
+    const kind = imageService.detect(req.body); // verificăm conținutul real, nu doar Content-Type
+    if (!kind.ext) {
+      throw new HttpError(400, kind.unsupported
+        ? `Unsupported image format (${kind.unsupported}). Use PNG, JPEG, WebP, GIF or AVIF`
+        : 'The file is not a valid PNG, JPEG, WebP, GIF or AVIF image');
+    }
+    const ext = kind.ext;
+    const previous = await productService.getImageUrl(id);
+    const url = await imageService.save(id, req.body, ext);
+    await productService.setImage(id, url);
+    await imageService.removeIfUploaded(previous); // poza veche încărcată nu mai e necesară
+    res.json(await productService.getById(id));
+  }));
+
+// DELETE /products/:id/image — ADMIN. Scoate poza produsului (fișierul încărcat se șterge de pe disc).
+router.delete('/:id/image', adminOnly, validate(idParam, 'params'), asyncHandler(async (req, res) => {
+  const id = req.params.id;
+  if (!(await productService.getById(id))) throw new HttpError(404, 'Product not found');
+  const previous = await productService.getImageUrl(id);
+  await productService.setImage(id, null);
+  await imageService.removeIfUploaded(previous);
+  res.json(await productService.getById(id));
 }));
 
 module.exports = router;

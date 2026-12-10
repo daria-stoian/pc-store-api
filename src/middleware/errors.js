@@ -21,6 +21,8 @@ function errorHandler(err, req, res, next) {
     status = 400; message = 'Value violates a database constraint';
   } else if (err.type === 'entity.parse.failed') {
     status = 400; message = 'Malformed JSON body';
+  } else if (err.type === 'entity.too.large') {
+    status = 413; message = 'Request body too large (images: max 3 MB)';
   }
 
   if (!status) {

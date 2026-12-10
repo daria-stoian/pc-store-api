@@ -1,3 +1,5 @@
 node_modules/
 .env
 *.log
+# poze încărcate de admin (se creează la rulare)
+uploads/

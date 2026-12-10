@@ -12,7 +12,10 @@ const idParam = Joi.object({ id: Joi.number().integer().positive().required() })
 const pagingQuery = Joi.object({
   page: Joi.number().integer().min(0).default(0),
   size: Joi.number().integer().min(1).max(50).default(10),
+  status: Joi.string().uppercase().valid(...orderService.STATUSES), // filtru opțional după stare
 });
+// Admin: stările în care poate muta o comandă (PROCESSING e doar starea de început)
+const statusBody = Joi.object({ status: Joi.string().uppercase().valid('SHIPPED', 'DELIVERED', 'CANCELLED').required() });
 
 /* ---- validări pentru plată (mesaje fără valoarea introdusă, ca să nu se repete datele cardului în răspuns) ---- */
 const luhn = (digits) => {
@@ -65,17 +68,27 @@ router.post('/', validate(checkoutBody), asyncHandler(async (req, res) => {
 
 // GET /orders — istoricul comenzilor mele (cele mai noi primele)
 router.get('/', validate(pagingQuery, 'query'), asyncHandler(async (req, res) => {
-  res.json(await orderService.listForUser(req.user.id, req.query));
+  res.json(await orderService.listForUser(req.user.id, req.query, req.query.status));
 }));
 
 // GET /orders/all — toate comenzile (ADMIN). Declarat ÎNAINTE de /:id.
 router.get('/all', authorize('ADMIN'), validate(pagingQuery, 'query'), asyncHandler(async (req, res) => {
-  res.json(await orderService.listAll(req.query));
+  res.json(await orderService.listAll(req.query, req.query.status));
 }));
 
 // GET /orders/:id — o comandă (a mea; adminul le vede pe toate)
 router.get('/:id', validate(idParam, 'params'), asyncHandler(async (req, res) => {
   res.json(await orderService.getById(req.params.id, { userId: req.user.id, isAdmin: req.user.role === 'ADMIN' }));
+}));
+
+// POST /orders/:id/cancel — anulează comanda (doar cât este în procesare; stocul se readuce, codul bonus se eliberează)
+router.post('/:id/cancel', validate(idParam, 'params'), asyncHandler(async (req, res) => {
+  res.json(await orderService.cancel(req.params.id, { userId: req.user.id, isAdmin: req.user.role === 'ADMIN' }));
+}));
+
+// PATCH /orders/:id/status — schimbă starea (ADMIN): PROCESSING -> SHIPPED -> DELIVERED
+router.patch('/:id/status', authorize('ADMIN'), validate(idParam, 'params'), validate(statusBody), asyncHandler(async (req, res) => {
+  res.json(await orderService.setStatus(req.params.id, req.body.status, { userId: req.user.id }));
 }));
 
 module.exports = router;

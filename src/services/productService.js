@@ -7,7 +7,7 @@ const PRODUCT_COLUMNS = `
   p.category_id, c.name AS category_name,
   p.supplier_id, s.name AS supplier_name,
   p.delivery_method_id, d.name AS delivery_method_name, d.cost AS delivery_method_cost,
-  p.created_at, p.updated_at`;
+  p.image_url, p.created_at, p.updated_at`;
 const PRODUCT_FROM = `
   FROM products p
   JOIN categories c       ON c.id = p.category_id
@@ -29,6 +29,7 @@ function toDto(r) {
     category: { id: r.category_id, name: r.category_name },
     supplier: { id: r.supplier_id, name: r.supplier_name },
     deliveryMethod: { id: r.delivery_method_id, name: r.delivery_method_name, cost: r.delivery_method_cost },
+    imageUrl: r.image_url || null, // null = produsul nu are poză
     createdAt: r.created_at,
     updatedAt: r.updated_at,
   };
@@ -160,9 +161,9 @@ const toRow = (b) => [
 
 async function create(body) {
   const [created] = await db.query(
-    `INSERT INTO products (name, description, specifications, price, stock, category_id, supplier_id, delivery_method_id)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-    toRow(body)
+    `INSERT INTO products (name, description, specifications, price, stock, category_id, supplier_id, delivery_method_id, image_url)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+    [...toRow(body), body.imageUrl || null]
   );
   return created.id;
 }
@@ -170,9 +171,20 @@ async function create(body) {
 async function update(id, body) {
   await db.query(
     `UPDATE products SET name = $1, description = $2, specifications = $3, price = $4, stock = $5,
-            category_id = $6, supplier_id = $7, delivery_method_id = $8, updated_at = NOW() WHERE id = $9`,
-    [...toRow(body), id]
+            category_id = $6, supplier_id = $7, delivery_method_id = $8,
+            image_url = CASE WHEN $9::boolean THEN $10::varchar ELSE image_url END, -- PUT fără imageUrl păstrează poza existentă
+            updated_at = NOW() WHERE id = $11`,
+    [...toRow(body), body.imageUrl !== undefined, body.imageUrl || null, id]
   );
 }
 
-module.exports = { list, getById, create, update, assertReferencesExist, toDto, PRODUCT_COLUMNS, PRODUCT_FROM };
+/** Pune (sau scoate, cu null) poza produsului. */
+async function setImage(id, url) {
+  await db.query('UPDATE products SET image_url = $1, updated_at = NOW() WHERE id = $2', [url, id]);
+}
+async function getImageUrl(id) {
+  const rows = await db.query('SELECT image_url FROM products WHERE id = $1', [id]);
+  return rows[0] ? rows[0].image_url : null;
+}
+
+module.exports = { list, getById, create, update, setImage, getImageUrl, assertReferencesExist, toDto, PRODUCT_COLUMNS, PRODUCT_FROM };

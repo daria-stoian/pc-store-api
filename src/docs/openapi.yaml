@@ -441,6 +441,58 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
 
+  /products/{id}/image:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    put:
+      tags: [Products]
+      summary: Încarcă poza produsului (ADMIN)
+      description: |
+        Trimite fișierul imagine **brut** în corp: PNG, JPEG, WebP, GIF sau AVIF, maximum **3 MB**. Tipul real se verifică după conținutul fișierului, nu după extensie (un HEIC de pe telefon, chiar redenumit .jpg, este respins cu numele formatului).
+        Poza încărcată înainte se șterge. Răspunsul este produsul, cu `imageUrl` setat (de exemplu `/uploads/products/7-a1b2c3d4e5f6.jpg`).
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          image/png: { schema: { type: string, format: binary } }
+          image/jpeg: { schema: { type: string, format: binary } }
+          image/webp: { schema: { type: string, format: binary } }
+          image/gif: { schema: { type: string, format: binary } }
+          image/avif: { schema: { type: string, format: binary } }
+      responses:
+        '200':
+          description: Produsul cu poza nouă
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Product' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '413':
+          description: Fișier prea mare (maximum 3 MB)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '415':
+          description: Content-Type neacceptat (folosește image/png, image/jpeg, image/webp, image/gif sau image/avif)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    delete:
+      tags: [Products]
+      summary: Scoate poza proprie a produsului (ADMIN)
+      description: Șterge poza produsului (produsul rămâne fără poză). Dacă poza era un fișier încărcat, se șterge și de pe disc.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Produsul fără poză
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Product' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /wishlist:
     get:
       tags: [Wishlist]
@@ -603,6 +655,7 @@ paths:
       parameters:
         - { $ref: '#/components/parameters/Page' }
         - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 10 } }
+        - { name: status, in: query, description: Doar comenzile cu această stare, schema: { type: string, enum: [PROCESSING, SHIPPED, DELIVERED, CANCELLED] } }
       responses:
         '200':
           description: Pagina de comenzi
@@ -619,6 +672,7 @@ paths:
       parameters:
         - { $ref: '#/components/parameters/Page' }
         - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 10 } }
+        - { name: status, in: query, description: Doar comenzile cu această stare, schema: { type: string, enum: [PROCESSING, SHIPPED, DELIVERED, CANCELLED] } }
       responses:
         '200':
           description: Pagina de comenzi
@@ -644,6 +698,57 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /orders/{id}/cancel:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    post:
+      tags: [Orders]
+      summary: Anulează o comandă (doar cât este în procesare)
+      description: |
+        Clientul își poate anula comanda cât timp este **PROCESSING** (adminul poate anula orice comandă aflată în această stare).
+        Anularea este o **tranzacție**: starea devine `CANCELLED`, stocul produselor se readuce și codul bonus folosit se eliberează (poate fi folosit din nou).
+        O comandă expediată sau livrată nu mai poate fi anulată (409). Comanda altui utilizator răspunde 404.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Comanda anulată
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /orders/{id}/status:
+    parameters:
+      - { $ref: '#/components/parameters/Id' }
+    patch:
+      tags: [Orders]
+      summary: Schimbă starea comenzii (ADMIN)
+      description: |
+        Fluxul permis este **PROCESSING → SHIPPED → DELIVERED**. Din PROCESSING se poate trece și în **CANCELLED** (cu readucerea stocului).
+        Orice alt salt (de exemplu PROCESSING → DELIVERED sau o comandă livrată înapoi în procesare) răspunde 409 cu stările permise.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [SHIPPED, DELIVERED, CANCELLED] }
+            example: { status: SHIPPED }
+      responses:
+        '200':
+          description: Comanda cu noua stare
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
   /promo-codes:
     get:
       tags: [Promo codes]
@@ -944,6 +1049,12 @@ components:
         categoryId: { type: integer, example: 1 }
         supplierId: { type: integer, example: 1 }
         deliveryMethodId: { type: integer, example: 1 }
+        imageUrl:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Adresa pozei (cale `/...` sau URL http(s)). Gol sau null = fără poză. La PUT, dacă lipsește, poza existentă se păstrează. Pentru fișiere folosește `PUT /products/{id}/image`.
+          example: /uploads/products/7-a1b2c3d4e5f6.jpg
     Product:
       type: object
       properties:
@@ -958,6 +1069,7 @@ components:
         deliveryMethod:
           type: object
           properties: { id: { type: integer }, name: { type: string }, cost: { type: number } }
+        imageUrl: { type: string, nullable: true, description: Poza produsului; null = produsul nu are poză, example: /uploads/products/7-a1b2c3d4e5f6.jpg }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
     ProductPage:
@@ -1035,7 +1147,9 @@ components:
       type: object
       properties:
         id: { type: integer }
-        status: { type: string, example: PLACED }
+        status: { type: string, enum: [PROCESSING, SHIPPED, DELIVERED, CANCELLED], example: PROCESSING }
+        statusUpdatedAt: { type: string, format: date-time, description: Momentul ultimei schimbări de stare }
+        cancellable: { type: boolean, description: Adevărat cât timp comanda este PROCESSING (poate fi anulată) }
         createdAt: { type: string, format: date-time }
         items:
           type: array

@@ -68,7 +68,9 @@ Seed-ul adaugă 8 categorii, 4 furnizori (fictivi), 3 metode de livrare și 40 d
 | DELETE | `/cart` | autentificat | Golește coșul |
 | POST | `/orders` | autentificat | Plasează comanda din coș (adresă, card, livrare, cod bonus) |
 | GET | `/orders`, `/orders/{id}` | autentificat | Istoricul propriu (comenzile altora → 404) |
-| GET | `/orders/all` | ADMIN | Toate comenzile |
+| GET | `/orders/all` | ADMIN | Toate comenzile (filtru opțional `?status=`) |
+| POST | `/orders/{id}/cancel` | autentificat | Anulează comanda proprie, doar cât e în procesare (stocul se readuce, codul bonus se eliberează) |
+| PATCH | `/orders/{id}/status` | ADMIN | Schimbă starea: PROCESSING → SHIPPED → DELIVERED (sau CANCELLED din PROCESSING) |
 | GET, POST/PUT/DELETE | `/promo-codes[/{id}]` | ADMIN | CRUD coduri bonus |
 
 Autentificare: header `Authorization: Bearer <token>`. Fără token → **401**, rol insuficient → **403**.
@@ -185,3 +187,14 @@ Card de test: `4242 4242 4242 4242`, expirare `12/30`, CVV `123`.
 
 - **Persoana A:** `src/routes/auth.js`, `src/middleware/`, CRUD produse (`routes/products.js`), validări.
 - **Persoana B:** `categories`, `suppliers`, `delivery-methods`, răsfoire și căutare (`services/productService.js`), date de test.
+
+
+## Poze pentru produse
+
+- **Fiecare produs are propria poză**, adăugată de admin. Un produs fără poză arată un cadru gol cu textul „Fără poză”.
+- **Din interfață:** în formularul produsului (Editează sau Produs nou) alegi un fișier PNG, JPG, WebP, GIF sau AVIF, de maximum 3 MB, și apeși Salvează. „Elimină poza” o scoate.
+- **Din Swagger:** `PUT /products/{id}/image` (fișierul se trimite brut în corp; se verifică după conținut) și `DELETE /products/{id}/image`.
+  `POST` și `PUT` pe produse acceptă și câmpul opțional `imageUrl` (o cale sau un link `https`).
+- Fișierele se salvează în folderul `uploads/` (ignorat de Git) și se servesc la `/uploads/products/...`. Pozele nu ajung deci pe GitHub: fiecare calculator își are propriile poze, la fel ca baza de date.
+- **Bază de date veche:** rulează `npm run db:init`, care adaugă coloana `image_url`.
+- **Format neacceptat:** formatul real se citește din conținutul fișierului. O poză HEIC de pe telefon sau un BMP, chiar redenumite `.jpg`, sunt respinse cu numele formatului; salvează-le ca JPG sau PNG.
